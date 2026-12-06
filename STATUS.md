@@ -22,3 +22,4 @@
 - 2026-12-06: M1 grapheme implementation; 853/853 conformance; cross-check green; expected-failures shrunk.
 
 - **CI note (2026-12-06):** M1 push CI run 47613205187 — macos-latest SUCCEEDED; ubuntu-latest was killed at the `swift build` step (exit 143 / SIGTERM, no compile error; tables regenerated and macOS built identically). Token cannot rerun the failed ubuntu job. Needs maintainer to check the ubuntu-latest runner or re-trigger, or next push to confirm.
+- **ubuntu-latest CI kill (2026-12-06, repeated):** Both M1 pushes failed on ubuntu-latest at the `swift build` step (exit 143 / SIGTERM, consistently at step 29/37, ~1.5 min in) with no compile error; tables regenerate identically; macos-latest passes; M0 was green. Token cannot rerun failed jobs. Needs the maintainer to inspect the ubuntu-latest runner or re-trigger, or next push to confirm. Local swift test (M1) green.
