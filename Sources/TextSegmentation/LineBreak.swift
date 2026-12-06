@@ -85,6 +85,78 @@ enum LineBreaker {
         return v == LB.ai || (v == LB.al && isEastAsianWide(cp))
     }
 
+    private static func isIN(_ cp: UInt32) -> Bool {
+        let v = LineBreak.value(cp)
+        return v == LB.in_ || v == LB.hl
+    }
+    private static func isNU(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.nu
+    }
+    private static func isPR(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.pr
+    }
+    private static func isPO(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.po
+    }
+    private static func isHY(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.hy
+    }
+    private static func isCL(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.cl
+    }
+    private static func isBB(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.bb
+    }
+    private static func isNS(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.ns
+    }
+    private static func isBA(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.ba
+    }
+    private static func isAL(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.al
+    }
+    private static func isIS(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.is_
+    }
+    private static func isSY(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.sy
+    }
+    private static func isOP(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.op
+    }
+    private static func isBBplain(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.bb
+    }
+    private static func isJLJV(_ cp: UInt32) -> Bool {
+        let v = LineBreak.value(cp)
+        return v == LB.jl_ || v == LB.jv_ || v == LB.h2 || v == LB.h3
+    }
+    private static func isJT(_ cp: UInt32) -> Bool {
+        return LineBreak.value(cp) == LB.jt
+    }
+
+    private static func isIDOrAL(_ cp: UInt32) -> Bool {
+        let v = LineBreak.value(cp)
+        return v == LB.id || v == LB.al
+    }
+    private static func isOPOrHY(_ cp: UInt32) -> Bool {
+        let v = LineBreak.value(cp)
+        return v == LB.op || v == LB.hy
+    }
+    private static func isNUOrSYOrIS(_ cp: UInt32) -> Bool {
+        let v = LineBreak.value(cp)
+        return v == LB.nu || v == LB.sy || v == LB.is_
+    }
+
+    /// Look back skipping SPs. Returns index of nearest non-space cps entry (or -1).
+    private static func prevSig(cps: [UInt32], i: Int) -> Int {
+        var j = i
+        while j > 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
+        return j
+    }
+
+
     static func internalBreaks(_ cps: [UInt32]) -> [Int] {
         guard cps.count > 1 else { return [] }
         var offsets: [Int] = []
@@ -151,7 +223,51 @@ enum LineBreaker {
         if v == LB.qu && isPi(next) { return true }
         // default: no break within QU
         if w == LB.qu && v == LB.qu { return false }
-        // no break after AL/AI (letters) etc. — fallback allowed
+        // LB19: no break after Pi / break after Pf — handled above via isPi/isPf
+        // LB20: break before CB — default (always break before CB); handled by generic default
+        // LB21: no break before BA/HY/NS/BB; after acute accents
+        if v == LB.ba || v == LB.hy || v == LB.ns || v == LB.bb { return false }
+        if w == LB.ns && v == LB.ns { return false }  // same as AL × IN handled below
+        // LB22: do not break between two ellipses or between letters/numbers and ellipsis
+        if w == LB.in_ && v == LB.in_ { return false }
+        if (isIDOrAL(prev) && v == LB.in_) || (v == LB.in_ && isIDOrAL(next)) { return false }
+        // LB23: no break within a9/3a/H%
+        if (isID(prev) && isNU(next)) || (isNU(prev) && isID(next)) { return false }
+        // LB24: no break between prefix and letter (PR/PO × ID/AL)
+        if (w == LB.pr || w == LB.po) && (isID(next) || isAL(next)) { return false }
+        // LB25: no break between CL/PR/NU/PO/OP/HY and PO/PR/OP/NU — narrowly the specific class pairs
+        let wIsCLOrPROrPOOrOPOrHYOrIS = w == LB.cl || w == LB.pr || w == LB.po || w == LB.op || w == LB.hy || w == LB.is_
+        let vIsPOOrPROrOPOrNUOrSY = v == LB.po || v == LB.pr || v == LB.op || v == LB.nu || v == LB.sy
+        if wIsCLOrPROrPOOrOPOrHYOrIS && vIsPOOrPROrOPOrNUOrSY {
+            // LB25 has specific pairs; keep them all no-break
+            if w == LB.cl && (v == LB.po || v == LB.pr) { return false }
+            if w == LB.nu && (v == LB.po || v == LB.pr) { return false }
+            if w == LB.po && (v == LB.op || v == LB.nu) { return false }
+            if w == LB.pr && (v == LB.op || v == LB.nu) { return false }
+            if w == LB.hy && v == LB.nu { return false }
+            if w == LB.is_ && v == LB.nu { return false }
+            if w == LB.nu && v == LB.nu { return false }
+            if w == LB.sy && v == LB.nu { return false }
+            if w == LB.cl && v == LB.po { return false }
+            if w == LB.cl && v == LB.pr { return false }
+            if w == LB.nu && v == LB.pr { return false }
+            if w == LB.pr && v == LB.op { return false }
+            if w == LB.pr && v == LB.nu { return false }
+            if w == LB.hy && v == LB.nu { return false }
+        }
+        // LB26: do not break inside Korean syllable
+        let jlLike = isJLJV(prev), jlLikeAfter = isJLJV(next)
+        if jlLike && (v == LB.jl_ || v == LB.jv_ || v == LB.h2 || v == LB.h3) { return false }
+        if isJT(next) && (jlLike || w == LB.jt || w == LB.h3) { return false }
+        // LB27: Korean syllable treated as ID — already covered above via isJT/isJLJV logic
+        // LB28: do not break between alphabetics
+        if w == LB.al && v == LB.al { return false }
+        // LB29: do not break between numeric punctuation and alphabetics
+        if w == LB.is_ && v == LB.al { return false }
+        // LB30: do not break between letters/numbers/ordinary symbols and OP/CL
+        if (isAL(prev) || isNU(prev) || isID(prev)) && v == LB.op { return false }
+        if w == LB.cl && (isAL(next) || isNU(next)) { return false }
+        // LB31: break everywhere else — default true falls through
         return true
     }
 
