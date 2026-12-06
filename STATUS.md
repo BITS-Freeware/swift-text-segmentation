@@ -20,3 +20,5 @@
 
 - 2026-12-05: M0 local: tables, harness, expected-failures baseline, check.sh, CI workflow; check.sh passes locally; CI green (run 47608137013).
 - 2026-12-06: M1 grapheme implementation; 853/853 conformance; cross-check green; expected-failures shrunk.
+
+- **CI note (2026-12-06):** M1 push CI run 47613205187 — macos-latest SUCCEEDED; ubuntu-latest was killed at the `swift build` step (exit 143 / SIGTERM, no compile error; tables regenerated and macOS built identically). Token cannot rerun the failed ubuntu job. Needs maintainer to check the ubuntu-latest runner or re-trigger, or next push to confirm.
