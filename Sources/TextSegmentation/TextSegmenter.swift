@@ -38,8 +38,9 @@ public enum TextSegmenter {
         case .sentence:
             let inner = SentenceBreaker.internalBreaks(cps)
             return BreakPositions(utf16Offsets: [0] + inner + [text.utf16.count])
-        default:
-            return BreakPositions(utf16Offsets: [0, text.utf16.count])
+        case .line:
+            let inner = LineBreaker.internalBreaks(cps)
+            return BreakPositions(utf16Offsets: [0] + inner + [text.utf16.count])
         }
     }
 }

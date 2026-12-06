@@ -1,7 +1,7 @@
 # Status
 
-- **Current milestone:** M3 (sentence segmentation) — 512/512
-- **Last done:** M3 close — SB8 right-side lookahead rewrite (walk forward from gap, fire on Lower only); all 512/512 sentence-break lines pass; expected-failures.txt shrunk to 0 sentence lines (confirmed empty for SentenceBreakTest.txt). Line/Grapheme/Word unchanged (853/853, 1944/1944, Line 7901/19346).
+- **Current milestone:** M4 (line breaking) — in progress; LB15–LB18 implemented, 8444/19346 passing
+- **Last done:** M4 first pass — LineBreak.swift (LB4–LB18) wired into .line; LineBreakTest 8444/19346; expected-failures.txt pruned to 5065 stale lines + 1 new
 - **Next step:** None for sentence breaking. M4 (line breaking) is the next milestone.
 - **Blocked on:** nothing.
 
@@ -10,7 +10,7 @@
 - GraphemeBreakTest.txt: 853/853
 - WordBreakTest.txt: 1944/1944
 - SentenceBreakTest.txt: 512/512
-- LineBreakTest.txt: 7901/19346 (M0 stub)
+- LineBreakTest.txt: 8444/19346 (LB4–LB18 implemented)
 
 ## Needs the Maintainer
 
@@ -19,3 +19,5 @@
 ## Log
 
 - 2026-12-06: M3 close — SB8 general right-side lookahead; SentenceBreakTest 512/512; expected-failures.txt shrunk to 0 sentence lines; check.sh green.
+
+- 2026-12-06: M4 first pass (LB4–LB18); LineBreakTest 8444/19346; expected-failures.txt 10907 lines; check.sh green.
