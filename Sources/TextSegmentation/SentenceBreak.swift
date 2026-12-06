@@ -28,7 +28,7 @@ enum SentenceBreaker {
 
     /// Ignore-rule exception: gaps after sot, after ParaSep, and within CRLF do not ignore.
     private static func noIgnore(_ cps: [UInt32], gap: Int, prev: UInt8) -> Bool {
-        return gap == 1 || isParaSep(prev) || prev == SB.cr
+        return isParaSep(prev) || prev == SB.cr
     }
 
     /// Significant (non-ignored) index strictly before the gap at `gap`.
