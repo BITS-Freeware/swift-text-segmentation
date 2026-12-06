@@ -36,6 +36,9 @@ public enum TextSegmenter {
         case .grapheme:
             let inner = GraphemeBreaker.internalBreaks(cps)
             return BreakPositions(utf16Offsets: [0] + inner + [text.utf16.count])
+        case .word:
+            let inner = WordBreaker.internalBreaks(cps)
+            return BreakPositions(utf16Offsets: [0] + inner + [text.utf16.count])
         default:
             return BreakPositions(utf16Offsets: [0, text.utf16.count])
         }
