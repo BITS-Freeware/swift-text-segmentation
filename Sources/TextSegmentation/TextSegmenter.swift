@@ -1,8 +1,5 @@
 // TextSegmentation — UAX #29 / UAX #14 text segmentation, Unicode 18.0.0.
 //
-// M0 stub: the public API shape is fixed, but the segmenters return only the
-// two end boundaries. Real rules land in M1 (grapheme) through M4 (line).
-
 /// The kind of boundary a segmenter computes.
 public enum BreakKind: String, CaseIterable, Sendable {
     case grapheme
@@ -26,7 +23,6 @@ public enum TextSegmenter {
     /// Returns the boundaries of `kind` in `text`, as UTF-16 offsets
     /// including 0 and the end.
     ///
-    /// M0 stub: always `[0, text.utf16.count]`.
     public static func boundaries(_ kind: BreakKind, in text: String) -> BreakPositions {
         let cps = text.unicodeScalars.map { $0.value }
         guard !cps.isEmpty else {
@@ -38,6 +34,9 @@ public enum TextSegmenter {
             return BreakPositions(utf16Offsets: [0] + inner + [text.utf16.count])
         case .word:
             let inner = WordBreaker.internalBreaks(cps)
+            return BreakPositions(utf16Offsets: [0] + inner + [text.utf16.count])
+        case .sentence:
+            let inner = SentenceBreaker.internalBreaks(cps)
             return BreakPositions(utf16Offsets: [0] + inner + [text.utf16.count])
         default:
             return BreakPositions(utf16Offsets: [0, text.utf16.count])
