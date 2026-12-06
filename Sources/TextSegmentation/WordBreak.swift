@@ -39,6 +39,16 @@ enum WordBreaker {
         }
         return nil
     }
+
+    private static func significantIndex(_ cps: [UInt32], from idx: Int) -> Int? {
+        var j = idx
+        while j >= 0 {
+            let v = WordBreak.value(cps[j])
+            if isIgnore(v) { j -= 1; continue }
+            return j
+        }
+        return nil
+    }
     private static func significantNext(_ cps: [UInt32], from idx: Int) -> UInt8? {
         var j = idx
         while j < cps.count {
@@ -117,7 +127,7 @@ enum WordBreaker {
         if isAHLetter(curVal) && i - 1 >= 0 {
             let mid = significant
             if mid == WB.midLetter || isMidNumLetQ(mid) {
-                if let far = significantValue(cps, from: i - 2), isAHLetter(far) { return false }
+                if let midIdx = significantIndex(cps, from: i - 1), let far = significantValue(cps, from: midIdx - 1), isAHLetter(far) { return false }
             }
         }
 
@@ -131,7 +141,7 @@ enum WordBreaker {
 
         // WB7c: Hebrew_Letter Double_Quote × Hebrew_Letter
         if curVal == WB.hebrewLetter && i - 1 >= 0 && significant == WB.doubleQuote {
-            if significantValue(cps, from: i - 2) == WB.hebrewLetter { return false }
+            if let midIdx = significantIndex(cps, from: i - 1), significantValue(cps, from: midIdx - 1) == WB.hebrewLetter { return false }
         }
 
         // WB8: Numeric × Numeric
@@ -145,10 +155,10 @@ enum WordBreaker {
 
         // WB11: Numeric (MidNum | MidNumLetQ) × Numeric
         if curVal == WB.numeric && significant == WB.midNum && i - 2 >= 0 {
-            if significantValue(cps, from: i - 2) == WB.numeric { return false }
+            if let midIdx = significantIndex(cps, from: i - 1), significantValue(cps, from: midIdx - 1) == WB.numeric { return false }
         }
         if curVal == WB.numeric && isMidNumLetQ(significant) && significant != WB.midNum {
-            if significantValue(cps, from: i - 2) == WB.numeric { return false }
+            if let midIdx = significantIndex(cps, from: i - 1), significantValue(cps, from: midIdx - 1) == WB.numeric { return false }
         }
 
         // WB12: Numeric × (MidNum | MidNumLetQ) Numeric

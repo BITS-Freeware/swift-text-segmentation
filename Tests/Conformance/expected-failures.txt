@@ -1,36 +1,4 @@
 WordBreakTest.txt:1206: M0: no implementation yet
-WordBreakTest.txt:1392: M0: no implementation yet
-WordBreakTest.txt:1394: M0: no implementation yet
-WordBreakTest.txt:1396: M0: no implementation yet
-WordBreakTest.txt:1398: M0: no implementation yet
-WordBreakTest.txt:1452: M0: no implementation yet
-WordBreakTest.txt:1454: M0: no implementation yet
-WordBreakTest.txt:1456: M0: no implementation yet
-WordBreakTest.txt:1458: M0: no implementation yet
-WordBreakTest.txt:1511: M0: no implementation yet
-WordBreakTest.txt:1512: M0: no implementation yet
-WordBreakTest.txt:1513: M0: no implementation yet
-WordBreakTest.txt:1514: M0: no implementation yet
-WordBreakTest.txt:1515: M0: no implementation yet
-WordBreakTest.txt:1516: M0: no implementation yet
-WordBreakTest.txt:1517: M0: no implementation yet
-WordBreakTest.txt:1518: M0: no implementation yet
-WordBreakTest.txt:1700: M0: no implementation yet
-WordBreakTest.txt:1702: M0: no implementation yet
-WordBreakTest.txt:1704: M0: no implementation yet
-WordBreakTest.txt:1706: M0: no implementation yet
-WordBreakTest.txt:1760: M0: no implementation yet
-WordBreakTest.txt:1762: M0: no implementation yet
-WordBreakTest.txt:1764: M0: no implementation yet
-WordBreakTest.txt:1766: M0: no implementation yet
-WordBreakTest.txt:1819: M0: no implementation yet
-WordBreakTest.txt:1820: M0: no implementation yet
-WordBreakTest.txt:1821: M0: no implementation yet
-WordBreakTest.txt:1822: M0: no implementation yet
-WordBreakTest.txt:1823: M0: no implementation yet
-WordBreakTest.txt:1824: M0: no implementation yet
-WordBreakTest.txt:1825: M0: no implementation yet
-WordBreakTest.txt:1826: M0: no implementation yet
 SentenceBreakTest.txt:27: M0: no implementation yet
 SentenceBreakTest.txt:28: M0: no implementation yet
 SentenceBreakTest.txt:30: M0: no implementation yet
@@ -11613,23 +11581,3 @@ LineBreakTest.txt:19372: M0: no implementation yet
 LineBreakTest.txt:18970: M0: no implementation yet
 
 # WordBreakTest.txt remaining known gaps: WB11/WB13 mid-letter + Format/Extend gaps
-WordBreakTest.txt:1360: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1362: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1376: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1390: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1420: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1422: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1436: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1450: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1479: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1480: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1481: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1482: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1495: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1496: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1509: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1510: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1670: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1730: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1789: WB11/13 numeric/AHLetter with Format/Extend gaps
-WordBreakTest.txt:1790: WB11/13 numeric/AHLetter with Format/Extend gaps
