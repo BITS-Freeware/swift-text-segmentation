@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M4 (line breaking) — in progress; LB15–LB18 implemented, 8444/19346 passing
-- **Last done:** M4 LB4–LB31 — 8764/19346 (was 8444); expected-failures.txt 10582 lines; expected-failures.txt pruned to 5065 stale lines + 1 new
+- **Last done:** M4 LB14 OP lookahead + 9051/19346; expected-failures.txt 10295 lines; expected-failures.txt pruned to 5065 stale lines + 1 new
 - **Next step:** None for sentence breaking. M4 (line breaking) is the next milestone.
 - **Blocked on:** nothing.
 
@@ -10,7 +10,7 @@
 - GraphemeBreakTest.txt: 853/853
 - WordBreakTest.txt: 1944/1944
 - SentenceBreakTest.txt: 512/512
-- LineBreakTest.txt: 8764/19346 (LB4–LB31 implemented)
+- LineBreakTest.txt: 9051/19346 (LB4–LB31 implemented)
 
 ## Needs the Maintainer
 
@@ -22,3 +22,4 @@
 
 - 2026-12-06: M4 first pass (LB4–LB18); LineBreakTest 8444/19346; expected-failures.txt 10907 lines; check.sh green.
 - 2026-12-06: M4 LB4–LB31 — LineBreakTest 8764/19346; expected-failures.txt 10582 lines; check.sh green.
+- 2026-12-06: M4 LB14 OP lookahead — 9051/19346; expected-failures.txt 10295; check.sh green.

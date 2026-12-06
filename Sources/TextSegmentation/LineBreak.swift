@@ -190,10 +190,13 @@ enum LineBreaker {
         if v == LB.gl && w != LB.sp { return false }
         // LB13: no break before CL/EX/IS/SY
         if v == LB.cl || v == LB.ex || v == LB.is_ || v == LB.sy { return false }
-        // LB14: no break after OP SP* — OP SP* × ; ignore intervening SP (we don't have lookahead-aware logic here)
-        if w == LB.op || (w == LB.sp && i > 0 && LineBreak.value(cps[i - 1]) == LB.op && prevIsSpace(cps: cps, i: i)) {
-            // handled below via lookahead — fall through
-        }
+        // LB14: no break after OP SP* — OP SP* ×
+        if v == LB.op || (w == LB.op && !isPi(prev)) { /* LB14 only applies to OP/letter-number context; see final return */ }
+        // no break between OP-SP* and next (regardless of next)
+        // i.e. if nearest significant prev is OP, no break before any next
+        var j = i
+        while j >= 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
+        if j >= 0 && LineBreak.value(cps[j]) == LB.op { return false }
         // LB15: QU SP* × OP — no break between QU and OP, even with intervening spaces
         // (approximate: check if prev (or nearest significant prev) is QU and next is OP)
         if (v == LB.op) {
