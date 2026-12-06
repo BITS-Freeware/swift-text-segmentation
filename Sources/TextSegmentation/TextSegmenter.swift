@@ -28,6 +28,16 @@ public enum TextSegmenter {
     ///
     /// M0 stub: always `[0, text.utf16.count]`.
     public static func boundaries(_ kind: BreakKind, in text: String) -> BreakPositions {
-        BreakPositions(utf16Offsets: [0, text.utf16.count])
+        let cps = text.unicodeScalars.map { $0.value }
+        guard !cps.isEmpty else {
+            return BreakPositions(utf16Offsets: [0])
+        }
+        switch kind {
+        case .grapheme:
+            let inner = GraphemeBreaker.internalBreaks(cps)
+            return BreakPositions(utf16Offsets: [0] + inner + [text.utf16.count])
+        default:
+            return BreakPositions(utf16Offsets: [0, text.utf16.count])
+        }
     }
 }

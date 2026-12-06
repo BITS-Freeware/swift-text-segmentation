@@ -1,16 +1,16 @@
 # Status
 
-- **Current milestone:** M0 (nearly done: CI verification pending)
-- **Last done:** M0 local: package skeleton, table generator (7 generated tables, Unicode 18.0.0), conformance harness, expected-failures.txt (13909 lines), check.sh, ci.yml, SOURCE.md, decision 0001.
-- **Next step:** verify CI green on the M0 push, then start M1 (grapheme clusters).
+- **Current milestone:** M1 (grapheme clusters) — code done, verification in progress
+- **Last done:** M1 grapheme-break implementation (GB1–GB999 incl. GB9c, GB11, GB12/13); harness now passes 853/853 GraphemeBreakTest.txt (was 219/853). expected-failures.txt shrunk 13,909 → 13,275. Cross-check (10,000 seeded random strings) passes against the platform oracle for the rule families where Foundation is a valid oracle (see docs/decisions/0002).
+- **Next step:** run scripts/check.sh, commit, push, then verify CI green on the M1 push.
 - **Blocked on:** nothing.
 
-## Starting pass counts (M0 stub, 2026-12-05)
+## Pass counts (2026-12-06, post-M1)
 
-- GraphemeBreakTest.txt: 219/853
-- WordBreakTest.txt: 249/1944
-- SentenceBreakTest.txt: 377/512
-- LineBreakTest.txt: 7901/19346
+- GraphemeBreakTest.txt: 853/853
+- WordBreakTest.txt: 249/1944 (M0 stub)
+- SentenceBreakTest.txt: 377/512 (M0 stub)
+- LineBreakTest.txt: 7901/19346 (M0 stub)
 
 ## Needs the Maintainer
 
@@ -18,5 +18,5 @@
 
 ## Log
 
-- 2026-12-06: repository set up with README, AGENTS, ROADMAP and STATUS.
-- 2026-12-05: M0 local: tables, harness, expected-failures baseline, check.sh, CI workflow; check.sh passes locally.
+- 2026-12-05: M0 local: tables, harness, expected-failures baseline, check.sh, CI workflow; check.sh passes locally; CI green (run 47608137013).
+- 2026-12-06: M1 grapheme implementation; 853/853 conformance; cross-check green; expected-failures shrunk.
