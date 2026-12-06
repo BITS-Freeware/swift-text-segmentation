@@ -112,8 +112,10 @@ enum WordBreaker {
         // WB3c: ZWJ × Extended_Pictographic
         if rawPrev == WB.zwj && ExtendedPictographic.value(cur) == 1 { return false }
 
-        // WB3d: WSegSpace × WSegSpace
-        if significant == WB.wsgSpace && curVal == WB.wsgSpace { return false }
+        // WB3d: WSegSpace × WSegSpace. Skipped when a Format/Extend/ZWJ
+        // sits between the two Spaces — those ignored chars place the
+        // break position after them (no break before them).
+        if significant == WB.wsgSpace && curVal == WB.wsgSpace && rawPrev == WB.wsgSpace { return false }
 
         // WB5: AHLetter × AHLetter
         if isAHLetter(significant) && isAHLetter(curVal) { return false }
