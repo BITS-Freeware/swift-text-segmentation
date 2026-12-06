@@ -1,0 +1,196 @@
+// Generates the Unicode property tables in Sources/TextSegmentation/Generated/
+// from the vendored Unicode Character Database files in Tests/Conformance/data/.
+//
+// Run from the repository root:  swift scripts/generate-tables.swift
+// The generated files are committed; CI regenerates them and checks the diff
+// is empty, so the committed tables always match the vendored data.
+
+import Foundation
+
+// MARK: - Locations
+
+let scriptURL = URL(fileURLWithPath: CommandLine.arguments[0])
+var repoRoot = scriptURL.deletingLastPathComponent().deletingLastPathComponent()
+if !FileManager.default.fileExists(atPath: repoRoot.appendingPathComponent("Tests").path) {
+    repoRoot = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+}
+let dataDir = repoRoot.appendingPathComponent("Tests/Conformance/data")
+let outDir = repoRoot.appendingPathComponent("Sources/TextSegmentation/Generated")
+
+func readLines(_ name: String) -> [String] {
+    let url = dataDir.appendingPathComponent(name)
+    guard let data = try? Data(contentsOf: url),
+          let text = String(data: data, encoding: .utf8) else {
+        fatalError("cannot read \(url.path)")
+    }
+    return text.components(separatedBy: "\n")
+}
+
+// MARK: - Parsing
+
+struct CodeRange {
+    var lo: UInt32
+    var hi: UInt32
+    var value: String
+}
+
+func hexValue(_ s: String) -> UInt32? {
+    UInt32(s.trimmingCharacters(in: .whitespaces), radix: 16)
+}
+
+/// Parses "000D" or "0300..036F" into a (lo, hi) pair.
+func parseCodePoints(_ field: String) -> (UInt32, UInt32)? {
+    let parts = field.split(separator: "..").map { $0.trimmingCharacters(in: .whitespaces) }
+    guard let first = parts.first.flatMap(hexValue) else { return nil }
+    if parts.count == 2, let last = hexValue(parts[1]) {
+        return (first, last)
+    }
+    return (first, first)
+}
+
+/// Splits a data line on ";", dropping the comment after "#".
+func fields(_ line: String) -> [String] {
+    let withoutComment = line.split(separator: "#", maxSplits: 1).first.map(String.init) ?? line
+    return withoutComment.split(separator: ";", omittingEmptySubsequences: true)
+        .map { $0.trimmingCharacters(in: .whitespaces) }
+}
+
+// MARK: - Table specification
+
+struct TableSpec {
+    let name: String          // Swift enum name
+    let source: String        // vendored data file
+    let missingValue: String  // value for code points not listed
+    /// Returns the property value for a data line, or nil if the line
+    /// belongs to a different property section.
+    let extract: (String) -> String?
+}
+
+let specs: [TableSpec] = [
+    TableSpec(name: "GraphemeBreak", source: "GraphemeBreakProperty.txt", missingValue: "Other") {
+        fields($0).count >= 2 ? fields($0)[1] : nil
+    },
+    TableSpec(name: "WordBreak", source: "WordBreakProperty.txt", missingValue: "Other") {
+        fields($0).count >= 2 ? fields($0)[1] : nil
+    },
+    TableSpec(name: "SentenceBreak", source: "SentenceBreakProperty.txt", missingValue: "Other") {
+        fields($0).count >= 2 ? fields($0)[1] : nil
+    },
+    TableSpec(name: "LineBreak", source: "LineBreak.txt", missingValue: "XX") {
+        fields($0).count >= 2 ? fields($0)[1] : nil
+    },
+    TableSpec(name: "EastAsianWidth", source: "EastAsianWidth.txt", missingValue: "N") {
+        fields($0).count >= 2 ? fields($0)[1] : nil
+    },
+    TableSpec(name: "ExtendedPictographic", source: "emoji-data.txt", missingValue: "No") {
+        let f = fields($0)
+        return f.count >= 2 && f[1] == "Extended_Pictographic" ? "Yes" : nil
+    },
+    TableSpec(name: "IndicConjunctBreak", source: "DerivedCoreProperties.txt", missingValue: "None") {
+        let f = fields($0)
+        return f.count >= 3 && f[1] == "InCB" ? f[2] : nil
+    },
+]
+
+// MARK: - Generation
+
+func buildTable(_ spec: TableSpec) -> (values: [String], ranges: [CodeRange]) {
+    var explicit: [CodeRange] = []
+    for line in readLines(spec.source) {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
+        let f = fields(line)
+        guard f.count >= 2, let (lo, hi) = parseCodePoints(f[0]) else {
+            fatalError("bad data line in \(spec.source): \(line)")
+        }
+        guard let value = spec.extract(line) else { continue }
+        explicit.append(CodeRange(lo: lo, hi: hi, value: value))
+    }
+
+    // Tile the whole code point space: listed ranges plus the complement,
+    // which takes the missing value.
+    explicit.sort { $0.lo < $1.lo }
+    var ranges: [CodeRange] = []
+    var cursor: UInt32 = 0
+    for r in explicit {
+        if r.lo > cursor {
+            ranges.append(CodeRange(lo: cursor, hi: r.lo - 1, value: spec.missingValue))
+        }
+        ranges.append(r)
+        cursor = r.hi + 1
+    }
+    if cursor <= 0x10FFFF {
+        ranges.append(CodeRange(lo: cursor, hi: 0x10FFFF, value: spec.missingValue))
+    }
+
+    var values = Set(ranges.map { $0.value })
+    values.insert(spec.missingValue)
+    let sorted = values.sorted()
+    return (sorted, ranges)
+}
+
+func emit(_ spec: TableSpec, values: [String], ranges: [CodeRange]) {
+    let codeOf = Dictionary(uniqueKeysWithValues: values.enumerated().map { ($1, $0) })
+    var out = """
+    // Generated by scripts/generate-tables.swift — do not edit.
+    // Source: Tests/Conformance/data/\(spec.source) (Unicode 18.0.0)
+
+    public enum \(spec.name) {
+        /// Property values, in code order.
+        public static let values: [String] = [
+    """
+    for v in values { out += "            \"\(v)\",\n" }
+    out += """
+        ]
+
+        /// (start, end, value code) ranges, sorted and covering 0000..10FFFF.
+        public static let ranges: [(lo: UInt32, hi: UInt32, value: UInt8)] = [
+        """
+    var line = ""
+    for r in ranges {
+        let entry = "(0x\(String(r.lo, radix: 16, uppercase: true)), 0x\(String(r.hi, radix: 16, uppercase: true)), \(codeOf[r.value]!))"
+        if line.isEmpty {
+            line = "            \(entry)"
+        } else if line.count + entry.count + 2 <= 100 {
+            line += ", \(entry)"
+        } else {
+            out += line + ",\n"
+            line = "            \(entry)"
+        }
+    }
+    if !line.isEmpty { out += line + ",\n" }
+    out += """
+        ]
+
+        /// The property value code for a code point.
+        public static func value(_ codePoint: UInt32) -> UInt8 {
+            var lo = 0, hi = ranges.count - 1
+            while lo <= hi {
+                let mid = (lo + hi) / 2
+                if codePoint < ranges[mid].lo { hi = mid - 1 }
+                else if codePoint > ranges[mid].hi { lo = mid + 1 }
+                else { return ranges[mid].value }
+            }
+            return 0 // unreachable: ranges cover 0000..10FFFF
+        }
+    }
+    """
+    let url = outDir.appendingPathComponent("\(spec.name)Table.swift")
+    do {
+        try out.write(to: url, atomically: true, encoding: .utf8)
+    } catch {
+        fatalError("cannot write \(url.path): \(error)")
+    }
+    print("generated \(url.lastPathComponent): \(ranges.count) ranges, \(values.count) values")
+}
+
+do {
+    try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+} catch {
+    fatalError("cannot create \(outDir.path): \(error)")
+}
+for spec in specs {
+    let (values, ranges) = buildTable(spec)
+    emit(spec, values: values, ranges: ranges)
+}
+print("done: \(specs.count) tables")
