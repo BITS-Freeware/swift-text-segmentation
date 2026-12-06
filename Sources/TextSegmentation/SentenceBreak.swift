@@ -2,7 +2,6 @@
 
 import Foundation
 
-/// SB property codes (index into SentenceBreak.values).
 private enum SB {
     static let aTerm: UInt8 = 0
     static let cr: UInt8 = 1
@@ -26,137 +25,171 @@ enum SentenceBreaker {
     private static func isParaSep(_ v: UInt8) -> Bool { v == SB.sep || v == SB.cr || v == SB.lf }
     private static func isSATerm(_ v: UInt8) -> Bool { v == SB.sTerm || v == SB.aTerm }
 
-    /// Ignore-rule exception: gaps after sot, after ParaSep, and within CRLF do not ignore.
-    private static func noIgnore(_ cps: [UInt32], gap: Int, prev: UInt8) -> Bool {
-        return isParaSep(prev) || prev == SB.cr
+    /// Returns the sequence with Format/Extend characters removed; records intact list of (origIndex, code).
+    private static func adjusted(_ cps: [UInt32]) -> [(Int, UInt8)] {
+        // Keep ignore chars that are "after sot, ParaSep, and within CRLF" (UAX #29 §6.2).
+        var out: [(Int, UInt8)] = []
+        for (i, cp) in cps.enumerated() {
+            let v = SentenceBreak.value(cp)
+            if isIgnore(v) {
+                // keep if at start (sot), or previous char is ParaSep, or within CRLF
+                if i == 0 { out.append((i, v)); continue }
+                let prev = SentenceBreak.value(cps[i - 1])
+                if isParaSep(prev) { out.append((i, v)); continue }
+                if prev == SB.cr && i + 1 < cps.count && SentenceBreak.value(cps[i + 1]) == SB.lf {
+                    out.append((i, v)); continue
+                }
+                continue
+            }
+            out.append((i, v))
+        }
+        return out
     }
 
-    /// Significant (non-ignored) index strictly before the gap at `gap`.
-    private static func significantBefore(_ cps: [UInt32], gap: Int) -> Int {
-        let prev = SentenceBreak.value(cps[gap - 1])
-        if noIgnore(cps, gap: gap, prev: prev) { return gap - 1 }
-        var j = gap - 1
-        while j >= 0 && isIgnore(SentenceBreak.value(cps[j])) { j -= 1 }
-        return j
-    }
-
-    /// Internal break offsets (UTF-16) for `cps`.
     static func internalBreaks(_ cps: [UInt32]) -> [Int] {
         guard cps.count > 1 else { return [] }
-        var offsets: [Int] = []
-        var utf16 = 0
+        let adj = adjusted(cps)
+        // Precompute UTF-16 offsets for each index.
+        var utf16At = [Int](repeating: 0, count: cps.count + 1)
         for i in 0..<cps.count {
-            utf16 += cps[i] <= 0xFFFF ? 1 : 2
-            if i < cps.count - 1 && allowsBreak(cps: cps, gap: i + 1) {
-                offsets.append(utf16)
+            utf16At[i + 1] = utf16At[i] + (cps[i] <= 0xFFFF ? 1 : 2)
+        }
+
+        var offsets: [Int] = []
+        for i in 0..<cps.count - 1 {
+            let gap = i + 1
+            if allowsBreakAdjusted(adj: adj, gap: gap, cps: cps) {
+                offsets.append(utf16At[gap])
             }
         }
         return offsets
     }
 
-    private static func allowsBreak(cps: [UInt32], gap: Int) -> Bool {
-        let p = SentenceBreak.value(cps[gap - 1])
+    /// `gap` is an index into the original cps array (0 < gap < cps.count).
+    /// `adj` is the adjusted (ignore-removed) sequence.
+    private static func allowsBreakAdjusted(adj: [(Int, UInt8)], gap: Int, cps: [UInt32]) -> Bool {
+        let cOrig = gap // char index of the right side
         let c = SentenceBreak.value(cps[gap])
+        let pIdx = gap - 1
+        let p = SentenceBreak.value(cps[pIdx])
 
-        // SB3: CR × LF
+        // SB3
         if p == SB.cr && c == SB.lf { return false }
 
         // SB4: ParaSep ÷
-        if isParaSep(p) { return true }
-
-        // SB5 (modified): (¬Sep) × (Extend | Format) → no break.
-        // Exceptions: after sot, after ParaSep (handled above), and within CRLF.
-        let ignoreApplies = !noIgnore(cps, gap: gap, prev: p)
-        let sigIdx = significantBefore(cps, gap: gap)
-        if ignoreApplies && isIgnore(c) {
-            // Left side is non-Sep by definition (ParaSep handled); do not break.
-            return false
+        if isParaSep(p) {
+            // adjustment: if the right char is ignore, the break goes after the ParaSep (the ignore belongs to next segment).
+            // SB5 means no break before ignore — but SB4 overrides: ParaSep is still ÷.
+            // Wait — SB5 says X (Extend|Format)* → X, which effectively says: if the char BEFORE ignore is anything,
+            // and the right side is ignore, the ignore "belongs" to the left segment's context.
+            // SB4 takes precedence: break after ParaSep. Since SB4 is before SB5 in priority order,
+            // we break even if right side is ignore. (SB4 ÷ is unconditional.)
+            return true
         }
+
+        // SB5: no break before ignore (but SB4 handled ParaSep above).
+        if isIgnore(c) { return false }
+
+        // Find position in `adj` corresponding to gap: number of adj elements with origIdx < gap.
+        // And char on left in adj: last adj element with origIdx < gap.
+        var leftIdxInAdj = -1
+        var leftOrigIdx = -1
+        for (j, (oi, _)) in adj.enumerated() {
+            if oi < gap { leftIdxInAdj = j; leftOrigIdx = oi } else { break }
+        }
+        // In the adjusted sequence, the "gap" is at the position after leftIdxInAdj (adj has no entries for ignore chars).
+        let left = leftIdxInAdj >= 0 ? adj[leftIdxInAdj].1 : SB.other // default
 
         // SB6: ATerm × Numeric
-        if sigIdx >= 0 && SentenceBreak.value(cps[sigIdx]) == SB.aTerm && c == SB.numeric {
-            return false
-        }
+        if left == SB.aTerm && c == SB.numeric { return false }
 
-        // SB7: (Upper | Lower) ATerm × Upper
-        if c == SB.upper && sigIdx >= 0 && SentenceBreak.value(cps[sigIdx]) == SB.aTerm {
-            var k = sigIdx - 1
-            while k >= 0 && isIgnore(SentenceBreak.value(cps[k])) { k -= 1 }
-            if k >= 0 {
-                let v = SentenceBreak.value(cps[k])
-                if v == SB.upper || v == SB.lower { return false }
+        // SB7: (Upper|Lower) ATerm × Upper
+        if c == SB.upper && left == SB.aTerm {
+            let prevIdx = leftIdxInAdj - 1
+            if prevIdx >= 0 {
+                let prev = adj[prevIdx].1
+                if prev == SB.upper || prev == SB.lower { return false }
             }
         }
 
         // SB8: ATerm Close* Sp* × (¬(OLetter|Upper|Lower|ParaSep|SATerm))* Lower
-        if c == SB.lower && sigIdx >= 0 {
-            var k = sigIdx
-            while k >= 0 {
-                let v = SentenceBreak.value(cps[k])
-                if v == SB.close || v == SB.sp || isIgnore(v) { k -= 1; continue }
+        if leftIdxInAdj >= 0 {
+            var j = leftIdxInAdj
+            while j >= 0 {
+                let v = adj[j].1
+                if v == SB.close || v == SB.sp { j -= 1; continue }
                 break
             }
-            if k >= 0 && SentenceBreak.value(cps[k]) == SB.aTerm {
+            if j >= 0 && adj[j].1 == SB.aTerm {
                 var valid = true
-                for j in (k + 1)..<gap {
-                    let v = SentenceBreak.value(cps[j])
-                    if v == SB.close || v == SB.sp || isIgnore(v) { continue }
-                    if isSATerm(v) || isParaSep(v) || v == SB.upper || v == SB.lower || v == SB.oLetter { valid = false; break }
+                for k in (j + 1)..<(leftIdxInAdj + 1) {
+                    let v = adj[k].1
+                    if v == SB.close || v == SB.sp { continue }
+                    if isSATerm(v) || isParaSep(v) || v == SB.upper || v == SB.lower || v == SB.oLetter {
+                        valid = false; break
+                    }
                 }
-                if valid { return false }
+                if valid {
+                    // walk forward from gap: skip non-excluded chars; fire if first excluded char is Lower
+                    var idx = leftIdxInAdj + 1
+                    var fired = false
+                    while idx < adj.count {
+                        let v = adj[idx].1
+                        if isParaSep(v) || isSATerm(v) || v == SB.upper || v == SB.lower || v == SB.oLetter {
+                            if v == SB.lower { fired = true }
+                            break
+                        }
+                        idx += 1
+                    }
+                    if fired { return false }
+                }
             }
         }
 
         // SB8a: SATerm Close* Sp* × (SContinue | SATerm)
-        if c == SB.sContinue || isSATerm(c) {
-            var k = sigIdx
-            while k >= 0 {
-                let v = SentenceBreak.value(cps[k])
-                if v == SB.close || v == SB.sp || isIgnore(v) { k -= 1; continue }
+        if (c == SB.sContinue || isSATerm(c)) && leftIdxInAdj >= 0 {
+            var j = leftIdxInAdj
+            while j >= 0 {
+                let v = adj[j].1
+                if v == SB.close || v == SB.sp { j -= 1; continue }
                 break
             }
-            if k >= 0 && isSATerm(SentenceBreak.value(cps[k])) { return false }
+            if j >= 0 && isSATerm(adj[j].1) { return false }
         }
 
-        // SB9: SATerm Close* × (Close | Sp | ParaSep)
-        if c == SB.close || c == SB.sp || isParaSep(c) {
-            var k = sigIdx
-            while k >= 0 {
-                let v = SentenceBreak.value(cps[k])
-                if v == SB.close || isIgnore(v) { k -= 1; continue }
+        // SB9: SATerm Close* × Close — do not break. (SB10 covers Sp/ParaSep right side.)
+        if c == SB.close && leftIdxInAdj >= 0 {
+            var j = leftIdxInAdj
+            while j >= 0 {
+                let v = adj[j].1
+                if v == SB.close { j -= 1; continue }
                 break
             }
-            if k >= 0 && isSATerm(SentenceBreak.value(cps[k])) { return true }
+            if j >= 0 && isSATerm(adj[j].1) { return false }
         }
 
-        // SB10: SATerm Close* Sp* × (Sp | ParaSep)
+        // SB10: SATerm Close* Sp* × (Sp | ParaSep) — do not break.
         if c == SB.sp || isParaSep(c) {
-            var k = sigIdx
-            while k >= 0 {
-                let v = SentenceBreak.value(cps[k])
-                if v == SB.close || v == SB.sp || isIgnore(v) { k -= 1; continue }
+            var j = leftIdxInAdj
+            while j >= 0 {
+                let v = adj[j].1
+                if v == SB.close || v == SB.sp { j -= 1; continue }
                 break
             }
-            if k >= 0 && isSATerm(SentenceBreak.value(cps[k])) { return true }
+            if j >= 0 && isSATerm(adj[j].1) { return false }
         }
 
         // SB11: SATerm Close* Sp* ParaSep? ÷
-        if sigIdx >= 0 && isSATerm(SentenceBreak.value(cps[sigIdx])) {
-            var k = gap - 1
-            while k >= 0 && isIgnore(SentenceBreak.value(cps[k])) { k -= 1 }
-            if k >= 0 && isParaSep(SentenceBreak.value(cps[k])) {
-                k -= 1
-                while k >= 0 && isIgnore(SentenceBreak.value(cps[k])) { k -= 1 }
-            }
-            while k >= 0 {
-                let v = SentenceBreak.value(cps[k])
-                if v == SB.close || v == SB.sp || isIgnore(v) { k -= 1; continue }
-                break
-            }
-            if k >= 0 && isSATerm(SentenceBreak.value(cps[k])) { return true }
+        if leftIdxInAdj >= 0 {
+            var k = leftIdxInAdj
+            if isParaSep(adj[k].1) { k -= 1 } // ParaSep?
+            while k >= 0 && adj[k].1 == SB.sp { k -= 1 }
+            while k >= 0 && adj[k].1 == SB.close { k -= 1 }
+            if k >= 0 && isSATerm(adj[k].1) { return true }
         }
 
-        // SB998: Any × Any — Otherwise, do not break.
+        // SB998
         return false
     }
 }
+
