@@ -1,7 +1,8 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14030/19346 passing; expected-failures.txt 5316 lines
-- **Last done:** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14033/19346 passing; expected-failures.txt 5313 lines
+- **Last done:** M4 — LB21 BB arms + LB30b Extended_Pictographic&Cn; LineBreakTest 14033/19346; expected-failures.txt 5313 lines; check.sh green
+- **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
 - **Next step:** M4 — rewrite LineBreak.swift in the spec's two-pass shape (prohibited-break pairing + reinterpretation, LB 17-41); dominant failing rules 7.01 (1820) and 31.01 (803)
 
 ## M4 starting diagnostic (2026-12-07, LB_DIAG=1, failures by expected rule, first differing gap)
@@ -40,3 +41,4 @@
 - 2026-12-07: M4 LB18-after-SP reorder attempted — regression 14533/19346 (1425 unlisted failures), reverted. Hypothesis rejected.
 - 2026-12-07: M4 diagnostic added (env-gated LB_DIAG); starting table in STATUS.md; LineBreakTest 15452/19346; expected-failures.txt 3894.
 - 2026-12-07: M4 inventory — sample of expected-failures.txt clusters: CM×EA, QU_Pi×CM, OP×CM, PF→ZWJ-after-SP, CJ×CM, AI×unassigned-emoji, IN×CM×BB. Net-zero CM-rule variants already reverted (3 tries). Spec-driven per-rule pass still outstanding.
+- 2026-12-07: M4 — LB21 no-break-before BB + BB × break-after; LB21a fixed; LB30b [Extended_Pictographic & Cn] × EM added (new Unassigned table); LB30a inverted-flip reverted (regressed); expected-failures.txt 5316 -> 5313 (3 now-passing removed); LineBreakTest 14033/19346; check.sh green.
