@@ -595,9 +595,9 @@ LineBreakTest.txt:3331: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:3333: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:3336: LB not yet implemented
 LineBreakTest.txt:3338: M0: no implementation yet
-LineBreakTest.txt:3341: M0: no implementation yet
-LineBreakTest.txt:3345: M0: no implementation yet
-LineBreakTest.txt:3353: M0: no implementation yet
+LineBreakTest.txt:3341: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:3345: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:3353: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:3357: M0: no implementation yet
 LineBreakTest.txt:3361: M0: no implementation yet
 LineBreakTest.txt:3385: M4: in progress - LB rules not yet implemented
@@ -935,9 +935,9 @@ LineBreakTest.txt:5247: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:5249: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:5268: LB not yet implemented
 LineBreakTest.txt:5270: M0: no implementation yet
-LineBreakTest.txt:5273: M0: no implementation yet
-LineBreakTest.txt:5277: M0: no implementation yet
-LineBreakTest.txt:5285: M0: no implementation yet
+LineBreakTest.txt:5273: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:5277: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:5285: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:5289: M0: no implementation yet
 LineBreakTest.txt:5293: M0: no implementation yet
 LineBreakTest.txt:5317: M4: in progress - LB rules not yet implemented
@@ -1739,9 +1739,9 @@ LineBreakTest.txt:10491: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:10493: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:10512: LB not yet implemented
 LineBreakTest.txt:10514: M0: no implementation yet
-LineBreakTest.txt:10517: M0: no implementation yet
-LineBreakTest.txt:10521: M0: no implementation yet
-LineBreakTest.txt:10529: M0: no implementation yet
+LineBreakTest.txt:10517: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:10521: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:10529: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:10533: M0: no implementation yet
 LineBreakTest.txt:10537: M0: no implementation yet
 LineBreakTest.txt:10561: M4: in progress - LB rules not yet implemented
@@ -1775,9 +1775,9 @@ LineBreakTest.txt:10761: M0: no implementation yet
 LineBreakTest.txt:10769: M0: no implementation yet
 LineBreakTest.txt:10788: LB not yet implemented
 LineBreakTest.txt:10790: LB not yet implemented
-LineBreakTest.txt:10793: M0: no implementation yet
-LineBreakTest.txt:10797: M0: no implementation yet
-LineBreakTest.txt:10805: M0: no implementation yet
+LineBreakTest.txt:10793: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:10797: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:10805: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:10809: M0: no implementation yet
 LineBreakTest.txt:10813: M0: no implementation yet
 LineBreakTest.txt:10837: M4: in progress - LB rules not yet implemented
@@ -3392,9 +3392,9 @@ LineBreakTest.txt:17115: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:17117: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:17136: LB not yet implemented
 LineBreakTest.txt:17138: M0: no implementation yet
-LineBreakTest.txt:17141: M0: no implementation yet
-LineBreakTest.txt:17145: M0: no implementation yet
-LineBreakTest.txt:17153: M0: no implementation yet
+LineBreakTest.txt:17141: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:17145: M4: in progress - line-break rules not yet implemented
+LineBreakTest.txt:17153: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:17157: M0: no implementation yet
 LineBreakTest.txt:17161: M0: no implementation yet
 LineBreakTest.txt:17185: M4: in progress - LB rules not yet implemented
