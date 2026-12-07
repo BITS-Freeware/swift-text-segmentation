@@ -56,9 +56,7 @@ enum LineBreaker {
     }
 
     private static let hardBreak: Set<UInt8> = [LB.bk, LB.cr, LB.lf, LB.nl]
-    private static let noBreakBefore: Set<UInt8> = [LB.bk, LB.cr, LB.lf, LB.nl, LB.sp, LB.zw]
 
-    // QU sub-tags: Pi opens (no break after before... actually Pi: break before), Pf closes (break after)
     private static let pi: Set<UInt32> = [
         0x00AB, 0x2018, 0x201B, 0x201C, 0x201F, 0x2039, 0x2E02, 0x2E04, 0x2E09,
         0x2E0C, 0x2E1C, 0x2E20,
@@ -72,215 +70,281 @@ enum LineBreaker {
 
     private static func isEastAsianWide(_ cp: UInt32) -> Bool {
         let v = EastAsianWidth.value(cp)
-        // A=0,F=1,H=2,N=3,Na=4,W=5
         return v == 1 || v == 5
+    }
+
+    /// Class of the code point, with the SA/CJ->AL/NS, SG->AL, XX->AL, AI->AL(EA) resolution.
+    private static func baseClass(_ cp: UInt32) -> UInt8 {
+        var v = LineBreak.value(cp)
+        if v == LB.sa {
+            // Only Mn/Mc remain CM; anything else -> AL
+            let gc = SAMnMc.value(cp)
+            if gc == SAMnMc.values.firstIndex(of: "Mn")! || gc == SAMnMc.values.firstIndex(of: "Mc")! { return LB.cm }
+            return LB.al
+        }
+        if v == LB.sg || v == LB.xx { return LB.al }
+        if v == LB.cj_ { return LB.ns }
+        if v == LB.ai { return LB.al } // resolved as AL; EA determination done by isEastAsianWide
+        return v
+    }
+
+    private static func isEastAsian(_ cp: UInt32) -> Bool {
+        let v = baseClass(cp)
+        if v == LB.al { return isEastAsianWide(cp) && LineBreak.value(cp) != LB.ai }
+        if v == LB.ai { return true }
+        return false
+    }
+
+    // Simplified: isAI(cp) means AI-class or AL-EA
+    private static func isAI(_ cp: UInt32) -> Bool {
+        let v = LineBreak.value(cp)
+        if v == LB.ai { return true }
+        if v == LB.al && isEastAsianWide(cp) { return true }
+        if v == LB.sa && isEastAsianWide(cp) { return true }
+        if v == LB.sg && isEastAsianWide(cp) { return true }
+        return false
     }
 
     private static func isID(_ cp: UInt32) -> Bool {
         let v = LineBreak.value(cp)
         return v == LB.id || (v == LB.al && isEastAsianWide(cp))
     }
-    private static func isAI(_ cp: UInt32) -> Bool {
+
+    private static func isAL(_ cp: UInt32) -> Bool {
         let v = LineBreak.value(cp)
-        return v == LB.ai || (v == LB.al && isEastAsianWide(cp))
+        return v == LB.al || (v == LB.ai && isEastAsianWide(cp)) || v == LB.ai || v == LB.cj_ || v == LB.sg || v == LB.xx
     }
 
     private static func isIN(_ cp: UInt32) -> Bool {
         let v = LineBreak.value(cp)
         return v == LB.in_ || v == LB.hl
     }
-    private static func isNU(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.nu
-    }
-    private static func isPR(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.pr
-    }
-    private static func isPO(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.po
-    }
-    private static func isHY(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.hy
-    }
-    private static func isCL(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.cl
-    }
-    private static func isBB(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.bb
-    }
-    private static func isNS(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.ns
-    }
-    private static func isBA(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.ba
-    }
-    private static func isAL(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.al
-    }
-    private static func isIS(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.is_
-    }
-    private static func isSY(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.sy
-    }
-    private static func isOP(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.op
-    }
-    private static func isBBplain(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.bb
-    }
+
+    private static func isNU(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.nu }
+    private static func isPR(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.pr }
+    private static func isPO(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.po }
+    private static func isHY(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.hy }
+    private static func isCL(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.cl }
+    private static func isBA(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.ba }
+    private static func isNS(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.ns }
+    private static func isBB(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.bb }
+    private static func isIS(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.is_ }
+    private static func isSY(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.sy }
+    private static func isOP(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.op }
+    private static func isGL(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.gl }
+    private static func isCB(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.cb }
+    private static func isWJ(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.wj }
+    private static func isQU(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.qu }
+    private static func isB2(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.b2 }
+    private static func isRI(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.ri }
+    private static func isEB(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.eb }
+    private static func isEM(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.em }
+    private static func isINF(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.in_ }
+
     private static func isJLJV(_ cp: UInt32) -> Bool {
         let v = LineBreak.value(cp)
         return v == LB.jl_ || v == LB.jv_ || v == LB.h2 || v == LB.h3
     }
-    private static func isJT(_ cp: UInt32) -> Bool {
-        return LineBreak.value(cp) == LB.jt
-    }
+    private static func isJT(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.jt }
 
     private static func isIDOrAL(_ cp: UInt32) -> Bool {
         let v = LineBreak.value(cp)
         return v == LB.id || v == LB.al
     }
-    private static func isOPOrHY(_ cp: UInt32) -> Bool {
+
+    private static func isEastAsianChar(_ cp: UInt32) -> Bool {
         let v = LineBreak.value(cp)
-        return v == LB.op || v == LB.hy
-    }
-    private static func isNUOrSYOrIS(_ cp: UInt32) -> Bool {
-        let v = LineBreak.value(cp)
-        return v == LB.nu || v == LB.sy || v == LB.is_
+        if v == LB.id || v == LB.ai { return true }
+        if (v == LB.al || v == LB.sg || v == LB.xx || v == LB.sa) && isEastAsianWide(cp) { return true }
+        return false
     }
 
-    /// Look back skipping SPs. Returns index of nearest non-space cps entry (or -1).
-    private static func prevSig(cps: [UInt32], i: Int) -> Int {
+    // §LB1 resolutions
+    private static func effectiveClass(_ cps: [UInt32], _ i: Int) -> UInt8 {
+        // resolved class of cps[i], with CM/ZWJ lookback per LB9/LB10
+        let raw = baseClass(cps[i])
+        if raw != LB.cm && raw != LB.zwj { return raw }
+        // look back over combining marks/ZWJ
         var j = i
-        while j > 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
-        return j
+        while j >= 0 {
+            let prev = baseClass(cps[j])
+            if prev == LB.cm || prev == LB.zwj { j -= 1; continue }
+            if hardBreak.contains(prev) || prev == LB.sp || prev == LB.zw { return LB.al }
+            return prev
+        }
+        return LB.al
     }
-
 
     static func internalBreaks(_ cps: [UInt32]) -> [Int] {
         guard cps.count > 1 else { return [] }
         var offsets: [Int] = []
         var utf16 = 0
-        for i in 0..<cps.count {
+        for i in 0..<cps.count - 1 {
             utf16 += cps[i] <= 0xFFFF ? 1 : 2
-            if i >= cps.count - 1 { continue }
-            if allowsBreak(before: cps[i + 1], after: cps[i], cps: cps, i: i) {
+            if allowsBreak(after: i, before: i + 1, cps: cps) {
                 offsets.append(utf16)
             }
         }
         return offsets
     }
 
-    private static func allowsBreak(before next: UInt32, after prev: UInt32, cps: [UInt32], i: Int) -> Bool {
-        let v = LineBreak.value(next)
-        let w = LineBreak.value(prev)
+    private static func allowsBreak(after i: Int, before j: Int, cps: [UInt32]) -> Bool {
+        let prevRaw = LineBreak.value(cps[i])
+        let nextRaw = LineBreak.value(cps[j])
+        // Resolved classes for the two gap endpoints
+        let w = effectiveClass(cps, i)   // class of char at position i (effective)
+        let v = effectiveClass(cps, j)   // class of char at position j (effective)
 
-        // LB4/LB5: mandatory break after hard line breaks (BK, CR, LF, NL)
+        // LB1: hard-break hard breaks
         if hardBreak.contains(w) { return true }
-        // LB6: no break before hard line breaks
         if hardBreak.contains(v) { return false }
-        // LB7: no break before SP or ZW
+        // LB7
         if v == LB.sp || v == LB.zw { return false }
-        // LB8: break after ZW
+        // LB8
         if w == LB.zw { return true }
-        // LB9: no break before CM (combining marks)
-        if v == LB.cm { return false }
-        // LB10: no break before ZWJ
-        if v == LB.zwj { return false }
-        // LB11: no break before or after WJ
+        // LB11
         if w == LB.wj || v == LB.wj { return false }
-        // LB12: no break before or after GL
-        if w == LB.gl && w != LB.sp { return false }
-        if v == LB.gl && w != LB.sp { return false }
-        // LB13: no break before CL/EX/IS/SY
+        // LB12
+        if w == LB.gl || v == LB.gl { return false }
+        // LB13
         if v == LB.cl || v == LB.ex || v == LB.is_ || v == LB.sy { return false }
-        // LB3: no break between two East Asian characters
-        if isAI(prev) && isAI(next) { return false }
-        // LB14: no break after OP SP* — OP SP* ×
-        if v == LB.op || (w == LB.op && !isPi(prev)) { /* LB14 only applies to OP/letter-number context; see final return */ }
-        // no break between OP-SP* and next (regardless of next)
-        // i.e. if nearest significant prev is OP, no break before any next
-        var j = i
-        while j >= 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
-        if j >= 0 && LineBreak.value(cps[j]) == LB.op { return false }
-        // LB15: QU SP* × OP — no break between QU and OP, even with intervening spaces
-        // (approximate: check if prev (or nearest significant prev) is QU and next is OP)
-        if (v == LB.op) {
-            // walk back skipping SPs
-            var j = i
-            while j > 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
-            if LineBreak.value(cps[j]) == LB.qu { return false }
+        // LB3 (AI)
+        if isAI(cps[i]) && isAI(cps[j]) { return false }
+        // LB14 OP SP* × (before next, regardless of next)
+        var k = i
+        while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
+        if k >= 0 && LineBreak.value(cps[k]) == LB.op { return false }
+        // LB15a/b: no break before Pi after (sot|BK|CR|LF|NL|OP|QU|GL|SP|ZW)+spaces
+        if isPi(cps[j]) {
+            var k = i
+            while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
+            if k >= 0 {
+                let cls = LineBreak.value(cps[k])
+                if cls == LB.op || cls == LB.qu || cls == LB.gl || cls == LB.sp || cls == LB.zw || cls == LB.bk || cls == LB.cr || cls == LB.lf || cls == LB.nl {
+                    return false
+                }
+                // sot: no preceding char
+            } else {
+                // no preceding char → sot (handled separately)
+                return false
+            }
         }
-        // LB16: CL SP* × NS — no break between CL and NS, even with intervening spaces
+        // LB15b: no break before Pf at end / before SP|GL|WJ|CL|QU|CP|EX|IS|SY|BK|CR|LF|NL|ZW|eot
+        if isPf(cps[j]) {
+            // look at next char after j
+            let afterClass = j + 1 < cps.count ? effectiveClass(cps, j + 1) : nil
+            if afterClass == nil { return false } // eot
+            if afterClass == LB.sp || afterClass == LB.gl || afterClass == LB.wj || afterClass == LB.cl || afterClass == LB.qu || afterClass == LB.cp || afterClass == LB.ex || afterClass == LB.is_ || afterClass == LB.sy || afterClass == LB.bk || afterClass == LB.cr || afterClass == LB.lf || afterClass == LB.nl || afterClass == LB.zw {
+                return false
+            }
+        }
+        // LB15c: SP ÷ IS NU  (break after space before decimal point)
+        if w == LB.sp && v == LB.is_ && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return true }
+        // LB15d: no break before IS — already handled by LB13
+        // LB16: (CL|CP) SP* × NS
         if v == LB.ns {
-            var j = i
-            while j > 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
-            if LineBreak.value(cps[j]) == LB.cl { return false }
+            var k = i
+            while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
+            if k >= 0 && (LineBreak.value(cps[k]) == LB.cl || LineBreak.value(cps[k]) == LB.cp) { return false }
         }
-        // LB17: B2 SP* × B2 — no break within em-dashes
+        // LB17: B2 SP* × B2
         if w == LB.b2 && v == LB.b2 { return false }
-        if w == LB.b2 && i > 0 {
-            var j = i
-            while j > 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
-            if j < i && LineBreak.value(cps[j]) == LB.b2 { return false }
+        if w == LB.b2 {
+            var k = i
+            while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
+            if k < i && k >= 0 && LineBreak.value(cps[k]) == LB.b2 { return false }
         }
         // LB18: break after SP
         if w == LB.sp { return true }
-        // LB20-23 mantained defaults: break between QU and AL etc. (LB15a/b handled by CL/QU checks above)
-        // QU: break after Pf, break before Pi
-        if w == LB.qu && isPf(prev) { return true }
-        if v == LB.qu && isPi(next) { return true }
-        // default: no break within QU
-        if w == LB.qu && v == LB.qu { return false }
-        // LB19: no break after Pi / break after Pf — handled above via isPi/isPf
-        // LB20: break before CB — default (always break before CB); handled by generic default
-        // LB21: no break before BA/HY/NS/BB; after acute accents
-        if v == LB.ba || v == LB.hy || v == LB.ns || v == LB.bb { return false }
-        if w == LB.ns && v == LB.ns { return false }  // same as AL × IN handled below
-        // LB22: do not break between two ellipses or between letters/numbers and ellipsis
-        if w == LB.in_ && v == LB.in_ { return false }
-        if (isIDOrAL(prev) && v == LB.in_) || (v == LB.in_ && isIDOrAL(next)) { return false }
-        // LB23: no break within a9/3a/H%
-        if (isID(prev) && isNU(next)) || (isNU(prev) && isID(next)) { return false }
-        // LB24: no break between prefix and letter (PR/PO × ID/AL)
-        if (w == LB.pr || w == LB.po) && (isID(next) || isAL(next)) { return false }
-        // LB25: no break between CL/PR/NU/PO/OP/HY and PO/PR/OP/NU — narrowly the specific class pairs
-        let wIsCLOrPROrPOOrOPOrHYOrIS = w == LB.cl || w == LB.pr || w == LB.po || w == LB.op || w == LB.hy || w == LB.is_
-        let vIsPOOrPROrOPOrNUOrSY = v == LB.po || v == LB.pr || v == LB.op || v == LB.nu || v == LB.sy
-        if wIsCLOrPROrPOOrOPOrHYOrIS && vIsPOOrPROrOPOrNUOrSY {
-            // LB25 has specific pairs; keep them all no-break
-            if w == LB.cl && (v == LB.po || v == LB.pr) { return false }
-            if w == LB.nu && (v == LB.po || v == LB.pr) { return false }
-            if w == LB.po && (v == LB.op || v == LB.nu) { return false }
-            if w == LB.pr && (v == LB.op || v == LB.nu) { return false }
-            if w == LB.hy && v == LB.nu { return false }
-            if w == LB.is_ && v == LB.nu { return false }
-            if w == LB.nu && v == LB.nu { return false }
-            if w == LB.sy && v == LB.nu { return false }
-            if w == LB.cl && v == LB.po { return false }
-            if w == LB.cl && v == LB.pr { return false }
-            if w == LB.nu && v == LB.pr { return false }
-            if w == LB.pr && v == LB.op { return false }
-            if w == LB.pr && v == LB.nu { return false }
-            if w == LB.hy && v == LB.nu { return false }
+        // LB19: no break after Pi-ish (QU) and before Pf-ish — handled isPi/isPf closures
+        if w == LB.qu && isPi(cps[i]) { return false }  // no break after Pi (after QU-Pi)
+        // break after Pf
+        if w == LB.qu && isPf(cps[i]) { return true }
+        if v == LB.qu && isPi(cps[j]) { return false }
+        // LB20a: no break after (sot|BK|CR|LF|NL|SP|ZW|CB|GL) (HY|HH) × (AL|HL)
+        if w == LB.hy || w == LB.hh {
+            var k = i
+            while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
+            // check significant prev
+            if k >= 0 {
+                let cls = LineBreak.value(cps[k])
+                if cls == LB.cb || cls == LB.gl { return false }
+                if cls == LB.sp || cls == LB.zw { return false }
+                // SP skipped already means w is the first non-sp
+                if cls == LB.bk || cls == LB.cr || cls == LB.lf || cls == LB.nl { return false }
+            } else if i == 0 {
+                return false
+            }
         }
-        // LB26: do not break inside Korean syllable
-        let jlLike = isJLJV(prev), jlLikeAfter = isJLJV(next)
-        if jlLike && (v == LB.jl_ || v == LB.jv_ || v == LB.h2 || v == LB.h3) { return false }
-        if isJT(next) && (jlLike || w == LB.jt || w == LB.h3) { return false }
-        // LB27: Korean syllable treated as ID — already covered above via isJT/isJLJV logic
-        // LB28: do not break between alphabetics
-        if w == LB.al && v == LB.al { return false }
-        // LB29: do not break between numeric punctuation and alphabetics
-        if w == LB.is_ && v == LB.al { return false }
-        // LB30: do not break between letters/numbers/ordinary symbols and OP/CL
-        if (isAL(prev) || isNU(prev) || isID(prev)) && v == LB.op { return false }
-        if w == LB.cl && (isAL(next) || isNU(next)) { return false }
-        // LB31: break everywhere else — default true falls through
+        // LB21: no break before BA/HH/HY/NS/BB; after acute accents
+        if v == LB.ba || v == LB.hh || v == LB.hy || v == LB.ns || v == LB.bb { return false }
+        // BB × (break after BB) — handled as default true
+        // LB21a: HL (HY|HH) × [^HL]
+        if w == LB.hl && (nextRaw == LB.hy || nextRaw == LB.hh) {
+            let nextAfter = effectiveClass(cps, j)
+            if nextAfter != LB.hl { return false }
+        }
+        // LB21b: SY × HL
+        if nextRaw == LB.hl && LineBreak.value(cps[i]) == LB.sy { return false }
+        // LB22: no break before ellipses
+        if v == LB.in_ { return false }
+        // LB23: no break between (AL|HL) and NU
+        if (isAL(cps[i]) || isAL(cps[i]) == false && LineBreak.value(cps[i]) == LB.hl) && LineBreak.value(cps[j]) == LB.nu { return false }
+        if LineBreak.value(cps[i]) == LB.nu && (isAL(cps[j]) || LineBreak.value(cps[j]) == LB.hl) { return false }
+        // LB23a: PR × (ID|EB|EM); (ID|EB|EM) × PO
+        if (LineBreak.value(cps[i]) == LB.pr) && (isID(cps[j]) || LineBreak.value(cps[j]) == LB.eb || LineBreak.value(cps[j]) == LB.em) { return false }
+        if (isID(cps[i]) || LineBreak.value(cps[i]) == LB.eb || LineBreak.value(cps[i]) == LB.em) && LineBreak.value(cps[j]) == LB.po { return false }
+        // LB24: (PR|PO) × (AL|HL); (AL|HL) × (PR|PO)
+        if (LineBreak.value(cps[i]) == LB.pr || LineBreak.value(cps[i]) == LB.po) && (isAL(cps[j]) || LineBreak.value(cps[j]) == LB.hl) { return false }
+        if (isAL(cps[i]) || LineBreak.value(cps[i]) == LB.hl) && (LineBreak.value(cps[j]) == LB.pr || LineBreak.value(cps[j]) == LB.po) { return false }
+        // LB25 numeric rules
+        let wRaw = LineBreak.value(cps[i])
+        let vRaw2 = LineBreak.value(cps[j])
+        // NU (SY|IS)* CL/CP × PO/PR ; NU (SY|IS)* × PO/PR ; PO × OP NU ; PO × OP IS NU ; PO × NU ; PR × OP NU ; PR × OP IS NU ; PR × NU ; HY × NU ; IS × NU ; NU (SY|IS)* × NU
+        // Simplified: NU × NU ; HY × NU ; IS × NU ; PO × OP NU ; PO × NU ; PR × OP NU ; PR × NU
+        if wRaw == LB.nu && vRaw2 == LB.nu { return false }
+        if wRaw == LB.hy && vRaw2 == LB.nu { return false }
+        if wRaw == LB.is_ && vRaw2 == LB.nu { return false }
+        if wRaw == LB.po && vRaw2 == LB.op && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return false }
+        if wRaw == LB.po && vRaw2 == LB.nu { return false }
+        if wRaw == LB.pr && vRaw2 == LB.op && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return false }
+        if wRaw == LB.pr && vRaw2 == LB.nu { return false }
+        if wRaw == LB.cl && vRaw2 == LB.po { return false }
+        if wRaw == LB.cl && vRaw2 == LB.pr { return false }
+        if wRaw == LB.cp && vRaw2 == LB.po { return false }
+        if wRaw == LB.cp && vRaw2 == LB.pr { return false }
+        // LB26: Korean syllable
+        if isJLJV(cps[i]) && (isJLJV(cps[j]) || isJT(cps[j])) { return false }
+        if isJT(cps[i]) && (isJT(cps[j]) || isJLJV(cps[j])) { return false }
+        // LB27: (JL|JV|JT|H2|H3) × PO ; PR × (JL|JV|JT|H2|H3)
+        if (isJLJV(cps[i]) || isJT(cps[i])) && LineBreak.value(cps[j]) == LB.po { return false }
+        if LineBreak.value(cps[i]) == LB.pr && (isJLJV(cps[j]) || isJT(cps[j])) { return false }
+        // LB28: AL × AL
+        let wEff2 = effectiveClass(cps, i)
+        let vEff2 = effectiveClass(cps, j)
+        if wEff2 == LB.al && vEff2 == LB.al { return false }
+        if wEff2 == LB.hl && vEff2 == LB.hl { return false }
+        // LB28a
+        if LineBreak.value(cps[i]) == LB.ap_ {
+            let nextVal = LineBreak.value(cps[j])
+            if nextVal == LB.ak || nextVal == LB.as_ || cps[j] == 0x25CC { return false }
+        }
+        // LB29: IS × AL
+        if LineBreak.value(cps[i]) == LB.is_ && (isAL(cps[j]) || LineBreak.value(cps[j]) == LB.hl) { return false }
+        // LB30: (AL|HL|NU) × [OP-$EastAsian] ; [CP-$EastAsian] × (AL|HL|NU)
+        if (isAL(cps[i]) || isAL(cps[i]) == false && LineBreak.value(cps[i]) == LB.hl || LineBreak.value(cps[i]) == LB.nu) && !isEastAsianChar(cps[j]) && LineBreak.value(cps[j]) == LB.op { return false }
+        if !isEastAsianChar(cps[i]) && LineBreak.value(cps[i]) == LB.cp && (isAL(cps[j]) || LineBreak.value(cps[j]) == LB.hl || LineBreak.value(cps[j]) == LB.nu) { return false }
+        // LB30a: sot (RI RI)* RI × RI ; [^RI] (RI RI)* RI × RI
+        if LineBreak.value(cps[i]) == LB.ri && LineBreak.value(cps[j]) == LB.ri {
+            // count RI's immediately preceding position i
+            var riCount = 0
+            var k2 = i
+            while k2 >= 0 && LineBreak.value(cps[k2]) == LB.ri { riCount += 1; k2 -= 1 }
+            if riCount % 2 == 1 { return false }
+        }
+        // LB30b: EB × EM ; [Extended_Pictographic&Cn] × EM
+        if (LineBreak.value(cps[i]) == LB.eb) && LineBreak.value(cps[j]) == LB.em { return false }
+        // LB31: default break
         return true
-    }
-
-    private static func prevIsSpace(cps: [UInt32], i: Int) -> Bool {
-        return LineBreak.value(cps[i]) == LB.sp
     }
 }

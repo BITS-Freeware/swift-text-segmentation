@@ -79,6 +79,16 @@ let specs: [TableSpec] = [
     TableSpec(name: "LineBreak", source: "LineBreak.txt", missingValue: "XX") {
         fields($0).count >= 2 ? fields($0)[1] : nil
     },
+    TableSpec(name: "SAMnMc", source: "LineBreak.txt", missingValue: "No") {
+        let f = fields($0)
+        guard f.count >= 2 && f[1] == "SA" else { return nil }
+        // The category comment (e.g. "# Mn   [6]") names the General_Category.
+        guard let hash = $0.firstIndex(of: "#") else { return nil }
+        let comment = $0[$0.index(after: hash)...]
+        let cat = comment.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "#" }).first.map(String.init)
+        if cat == "Mn" || cat == "Mc" { return cat! }
+        return "No"
+    },
     TableSpec(name: "EastAsianWidth", source: "EastAsianWidth.txt", missingValue: "N") {
         fields($0).count >= 2 ? fields($0)[1] : nil
     },
