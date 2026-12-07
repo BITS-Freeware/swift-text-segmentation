@@ -194,9 +194,8 @@ enum LineBreaker {
         if v == LB.gl && w != LB.sp { return false }
         // LB13: no break before CL/EX/IS/SY
         if v == LB.cl || v == LB.ex || v == LB.is_ || v == LB.sy { return false }
-        // LB3: no break between two East Asian characters (or CM in East Asian sequence)
+        // LB3: no break between two East Asian characters
         if isAI(prev) && isAI(next) { return false }
-        // LB3 with combining marks in East Asian context
         // LB14: no break after OP SP* — OP SP* ×
         if v == LB.op || (w == LB.op && !isPi(prev)) { /* LB14 only applies to OP/letter-number context; see final return */ }
         // no break between OP-SP* and next (regardless of next)
