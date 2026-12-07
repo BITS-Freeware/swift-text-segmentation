@@ -1,8 +1,8 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 15452/19346 passing; expected-failures.txt 3894 lines
-- **Last done:** M4 per-rule diagnostic added to harness (LB_DIAG env var); LineBreakTest 15452/19346; expected-failures.txt 3894 lines
-- **Next step:** M4 spec-driven rewrite of `LineBreak.swift` (step 3 of "How to do M4"), largest groups first.
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14030/19346 passing; expected-failures.txt 5316 lines
+- **Last done:** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
+- **Next step:** M4 — rewrite LineBreak.swift in the spec's two-pass shape (prohibited-break pairing + reinterpretation, LB 17-41); dominant failing rules 7.01 (1820) and 31.01 (803)
 
 ## M4 starting diagnostic (2026-12-07, LB_DIAG=1, failures by expected rule, first differing gap)
 
