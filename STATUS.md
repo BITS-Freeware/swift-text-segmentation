@@ -31,3 +31,4 @@
 - 2026-12-07: M4 LB3-CM tried in two forms (w==CM&&isAI(next); isAI(prev)&&v==CM) — 93 unlisted regressions; reverted. LB3-only kept. LineBreakTest 15446/19346; expected-failures.txt 3900.
 - 2026-12-07: M4 LB3-CM again — test expects no break between CM and AI (× 0308 × 2757 ÷), but `w == LB.cm && isAI(next)` regresses 93 lines. Reverted. Working tree clean.
 - 2026-12-07: M4 LB15/LB16 class-at-gap fix — 6 listed lines now pass (removed from expected-failures.txt); LineBreakTest 15452/19346; expected-failures.txt 3894 lines.
+- 2026-12-07: M4 inventory — sample of expected-failures.txt clusters: CM×EA, QU_Pi×CM, OP×CM, PF→ZWJ-after-SP, CJ×CM, AI×unassigned-emoji, IN×CM×BB. Net-zero CM-rule variants already reverted (3 tries). Spec-driven per-rule pass still outstanding.
