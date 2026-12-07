@@ -132,6 +132,50 @@ final class ConformanceHarnessTests: XCTestCase {
         return Set(TextSegmenter.boundaries(kind, in: text).internalOffsets)
     }
 
+
+    private func commentRules(_ c: Case) -> [String] {
+        // the first offender: re-read raw line from file to get rule comment
+        guard let dir = conformanceURL(),
+              let data = try? Data(contentsOf: dir.appendingPathComponent(c.file)),
+              let text = String(data: data, encoding: .utf8) else { return [] }
+        let lines = text.components(separatedBy: "\n")
+        guard c.line >= 1 && c.line <= lines.count else { return [] }
+        let raw = lines[c.line - 1]
+        guard let hash = raw.firstIndex(of: "#") else { return [] }
+        let comment = raw[raw.index(after: hash)...]
+        var rules: [String] = []
+        var search = comment.startIndex
+        while let open = comment.range(of: "[", range: search..<comment.endIndex) {
+            let close = comment.range(of: "]", range: open.upperBound..<comment.endIndex)
+            guard let c = close else { break }
+            let inner = comment[open.upperBound..<c.lowerBound]
+            if inner.count == 4 || inner.count == 5 {
+                rules.append(String(inner))
+            }
+            search = c.upperBound
+        }
+        return rules
+    }
+
+    private func firstDiff(_ c: Case, _ exp: Set<Int>, _ lib: Set<Int>) -> (index: Int, offset: Int)? {
+        // walk gaps, find first gap where expected break decision differs
+        var offset = 0
+        for (i, cp) in c.codePoints.enumerated() {
+            if i > 0 {
+                let expBreak = exp.contains(offset)
+                let libBreak = lib.contains(offset)
+                if expBreak != libBreak {
+                    return (i - 1, offset)
+                }
+            }
+            offset += cp <= 0xFFFF ? 1 : 2
+        }
+        if exp.count != lib.count && !exp.isEmpty && !lib.isEmpty {
+            // empty sets compared before; unreachable mostly
+        }
+        return nil
+    }
+
     // MARK: Test
 
     func testConformance() throws {
@@ -142,12 +186,25 @@ final class ConformanceHarnessTests: XCTestCase {
         var nowPassing: [String] = []
         var perFile: [(String, Int, Int)] = []
 
+        let diag = ProcessInfo.processInfo.environment["LB_DIAG"] != nil
+        var diagCounts: [String: Int] = [:]
         for file in files {
             let cases = loadCases(file.name)
             dataLines.formUnion(cases.map { "\($0.file):\($0.line)" })
             var passed = 0
             for c in cases {
                 let ok = expectedOffsets(c) == libraryOffsets(c, kind: file.kind)
+                if !ok && diag && file.name == "LineBreakTest.txt" {
+                    // first differing gap
+                    let expOff = expectedOffsets(c)
+                    let libOff = libraryOffsets(c, kind: file.kind)
+                    if let d = firstDiff(c, expOff, libOff) {
+                        let rules = commentRules(c)
+                        if d.index < rules.count {
+                            diagCounts[rules[d.index], default: 0] += 1
+                        }
+                    }
+                }
                 if ok {
                     passed += 1
                     let key = "\(c.file):\(c.line)"
@@ -163,6 +220,12 @@ final class ConformanceHarnessTests: XCTestCase {
 
         for (name, passed, total) in perFile {
             print("conformance \(name): \(passed)/\(total) passed")
+        }
+        if diag {
+            print("=== LB DIAG: failures by rule (first differing gap) ===")
+            for (rule, count) in diagCounts.sorted(by: { $0.value > $1.value }).prefix(30) {
+                print("\(count)  \(rule)")
+            }
         }
 
         // Stale entries: listed but not a data line.
