@@ -2,8 +2,8 @@
 
 - **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 15452/19346 passing; expected-failures.txt 3894 lines
 - **Last done:** M4 LB15/LB16 class-at-gap fix; LineBreakTest 15452/19346; expected-failures.txt 3894 lines
-- **Next step:** None for sentence breaking. M4 (line breaking) is the next milestone.
-- **Blocked on:** spec access / maintainer judgment for exact UAX #14 CM×AI and QU_Pi×CM rule semantics (decision 0003). No verified rule fix is available this session.
+- **Next step:** M4, following "How to do M4" in `ROADMAP.md`: run `scripts/fetch-spec.sh`, then add the per-rule failure diagnostic.
+- **Blocked on:** nothing. The specification is fetched by `scripts/fetch-spec.sh` (git-ignored copy).
 
 ## Pass counts (2026-12-06)
 
@@ -14,7 +14,7 @@
 
 ## Needs the Maintainer
 
-- UAX #14 spec access (or a maintainer to confirm CM/East-Asian + QU_Pi/OP/CL/NS rule semantics) so the 3894-entry expected-failures.txt can shrink.
+- Nothing.
 
 ## Log
 - 2026-12-06: M4 LB3 + prune — LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
