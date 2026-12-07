@@ -26,3 +26,4 @@
 - 2026-12-06: M4 first pass (LB4–LB18); LineBreakTest 8444/19346; expected-failures.txt 10907 lines; check.sh green.
 - 2026-12-06: M4 LB4–LB31 — LineBreakTest 8764/19346; expected-failures.txt 10582 lines; check.sh green.
 - 2026-12-06: M4 LB14 OP lookahead — 9051/19346; expected-failures.txt 10295; check.sh green.
+- 2026-12-07: M4 stale-comment cleanup; LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
