@@ -1,7 +1,7 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 15446/19346 passing; expected-failures.txt 3900 lines
-- **Last done:** M4 LB3 + prune; LineBreakTest 15446/19346; expected-failures.txt 3900 lines
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 15452/19346 passing; expected-failures.txt 3894 lines
+- **Last done:** M4 LB15/LB16 class-at-gap fix; LineBreakTest 15452/19346; expected-failures.txt 3894 lines
 - **Next step:** None for sentence breaking. M4 (line breaking) is the next milestone.
 - **Blocked on:** nothing.
 
@@ -30,3 +30,4 @@
 - 2026-12-07: M4 LB3 CM-in-EA variants explored — net-zero (15446/19346, harness passes with or without). Reverted. LineBreakTest 15446/19346; expected-failures.txt 3900 lines.
 - 2026-12-07: M4 LB3-CM tried in two forms (w==CM&&isAI(next); isAI(prev)&&v==CM) — 93 unlisted regressions; reverted. LB3-only kept. LineBreakTest 15446/19346; expected-failures.txt 3900.
 - 2026-12-07: M4 LB3-CM again — test expects no break between CM and AI (× 0308 × 2757 ÷), but `w == LB.cm && isAI(next)` regresses 93 lines. Reverted. Working tree clean.
+- 2026-12-07: M4 LB15/LB16 class-at-gap fix — 6 listed lines now pass (removed from expected-failures.txt); LineBreakTest 15452/19346; expected-failures.txt 3894 lines.
