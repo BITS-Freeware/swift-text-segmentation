@@ -141,6 +141,8 @@ enum LineBreaker {
     private static func isEM(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.em }
     private static func isINF(_ cp: UInt32) -> Bool { LineBreak.value(cp) == LB.in_ }
 
+    private static func isSafeCn(_ cp: UInt32) -> Bool { Unassigned.value(cp) == 1 }
+
     private static func isJLJV(_ cp: UInt32) -> Bool {
         let v = LineBreak.value(cp)
         return v == LB.jl_ || v == LB.jv_ || v == LB.h2 || v == LB.h3
@@ -279,8 +281,8 @@ enum LineBreaker {
         // LB21: no break before BA/HH/HY/NS/BB; after acute accents
         if v == LB.ba || v == LB.hh || v == LB.hy || v == LB.ns || v == LB.bb { return false }
         // BB × (break after BB) — handled as default true
-        // LB21a: HL (HY|HH) × [^HL]
-        if w == LB.hl && (nextRaw == LB.hy || nextRaw == LB.hh) {
+        // LB21a: HL (HY|HH) × [^HL] — w is HY|HH, preceded by HL, break across is suppressed
+        if (w == LB.hy || w == LB.hh) && i > 0 && LineBreak.value(cps[i - 1]) == LB.hl {
             let nextAfter = effectiveClass(cps, j)
             if nextAfter != LB.hl { return false }
         }
@@ -342,8 +344,9 @@ enum LineBreaker {
             while k2 >= 0 && LineBreak.value(cps[k2]) == LB.ri { riCount += 1; k2 -= 1 }
             if riCount % 2 == 1 { return false }
         }
-        // LB30b: EB × EM ; [Extended_Pictographic&Cn] × EM
+        // LB30b: EB × EM ; [Extended_Pictographic & Cn] × EM
         if (LineBreak.value(cps[i]) == LB.eb) && LineBreak.value(cps[j]) == LB.em { return false }
+        if ExtendedPictographic.value(cps[i]) == 1 && isSafeCn(cps[i]) && LineBreak.value(cps[j]) == LB.em { return false }
         // LB31: default break
         return true
     }

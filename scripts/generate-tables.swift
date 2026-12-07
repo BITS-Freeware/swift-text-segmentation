@@ -96,6 +96,12 @@ let specs: [TableSpec] = [
         let f = fields($0)
         return f.count >= 2 && f[1] == "Extended_Pictographic" ? "Yes" : nil
     },
+    TableSpec(name: "Unassigned", source: "LineBreak.txt", missingValue: "No") {
+        guard let hash = $0.firstIndex(of: "#") else { return nil }
+        let comment = $0[$0.index(after: hash)...]
+        let first = comment.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "#" }).first.map(String.init)
+        return first == "Cn" ? "Yes" : nil
+    },
     TableSpec(name: "IndicConjunctBreak", source: "DerivedCoreProperties.txt", missingValue: "None") {
         let f = fields($0)
         return f.count >= 3 && f[1] == "InCB" ? f[2] : nil
