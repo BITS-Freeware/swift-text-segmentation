@@ -3,18 +3,18 @@
 - **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 15452/19346 passing; expected-failures.txt 3894 lines
 - **Last done:** M4 LB15/LB16 class-at-gap fix; LineBreakTest 15452/19346; expected-failures.txt 3894 lines
 - **Next step:** None for sentence breaking. M4 (line breaking) is the next milestone.
-- **Blocked on:** nothing.
+- **Blocked on:** spec access / maintainer judgment for exact UAX #14 CM×AI and QU_Pi×CM rule semantics (decision 0003). No verified rule fix is available this session.
 
 ## Pass counts (2026-12-06)
 
 - GraphemeBreakTest.txt: 853/853
 - WordBreakTest.txt: 1944/1944
 - SentenceBreakTest.txt: 512/512
-- LineBreakTest.txt: 15446/19346 (LB4–LB31 implemented)
+- LineBreakTest.txt: 15452/19346 (LB4–LB31 implemented)
 
 ## Needs the Maintainer
 
-- Nothing yet.
+- UAX #14 spec access (or a maintainer to confirm CM/East-Asian + QU_Pi/OP/CL/NS rule semantics) so the 3894-entry expected-failures.txt can shrink.
 
 ## Log
 - 2026-12-06: M4 LB3 + prune — LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
