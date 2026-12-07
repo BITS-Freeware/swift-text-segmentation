@@ -209,13 +209,13 @@ enum LineBreaker {
             // walk back skipping SPs
             var j = i
             while j > 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
-            if j < i && LineBreak.value(cps[j]) == LB.qu { return false }
+            if LineBreak.value(cps[j]) == LB.qu { return false }
         }
         // LB16: CL SP* × NS — no break between CL and NS, even with intervening spaces
         if v == LB.ns {
             var j = i
             while j > 0 && LineBreak.value(cps[j]) == LB.sp { j -= 1 }
-            if j < i && LineBreak.value(cps[j]) == LB.cl { return false }
+            if LineBreak.value(cps[j]) == LB.cl { return false }
         }
         // LB17: B2 SP* × B2 — no break within em-dashes
         if w == LB.b2 && v == LB.b2 { return false }
