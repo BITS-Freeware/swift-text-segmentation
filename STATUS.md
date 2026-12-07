@@ -1,6 +1,6 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LB15–LB18 implemented, 8444/19346 passing
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 15446/19346 passing; expected-failures.txt 3900 lines
 - **Last done:** M4 LB3 + prune; LineBreakTest 15446/19346; expected-failures.txt 3900 lines
 - **Next step:** None for sentence breaking. M4 (line breaking) is the next milestone.
 - **Blocked on:** nothing.
