@@ -29,3 +29,4 @@
 - 2026-12-07: M4 stale-comment cleanup; LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
 - 2026-12-07: M4 LB3 CM-in-EA variants explored — net-zero (15446/19346, harness passes with or without). Reverted. LineBreakTest 15446/19346; expected-failures.txt 3900 lines.
 - 2026-12-07: M4 LB3-CM tried in two forms (w==CM&&isAI(next); isAI(prev)&&v==CM) — 93 unlisted regressions; reverted. LB3-only kept. LineBreakTest 15446/19346; expected-failures.txt 3900.
+- 2026-12-07: M4 LB3-CM again — test expects no break between CM and AI (× 0308 × 2757 ÷), but `w == LB.cm && isAI(next)` regresses 93 lines. Reverted. Working tree clean.
