@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M4 (line breaking) — in progress; LB15–LB18 implemented, 8444/19346 passing
-- **Last done:** M4 LB3 no-break between two East Asian characters; LineBreakTest 15446/19346; expected-failures.txt 3900 lines
+- **Last done:** M4 LB3 + prune; LineBreakTest 15446/19346; expected-failures.txt 3900 lines
 - **Next step:** None for sentence breaking. M4 (line breaking) is the next milestone.
 - **Blocked on:** nothing.
 
@@ -17,6 +17,7 @@
 - Nothing yet.
 
 ## Log
+- 2026-12-06: M4 LB3 + prune — LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
 - 2026-12-06: M4 LB3 — LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
 - 2026-12-06: M4 prune — LineBreakTest 15438/19346; expected-failures.txt 3908 lines; check.sh green.
 
