@@ -207,7 +207,7 @@ enum LineBreaker {
         // LB12
         if w == LB.gl || v == LB.gl { return false }
         // LB13
-        if v == LB.cl || v == LB.ex || v == LB.is_ || v == LB.sy { return false }
+        if v == LB.cl || v == LB.cp || v == LB.ex || v == LB.sy || v == LB.is_ { return false }
         // LB3 (AI)
         if isAI(cps[i]) && isAI(cps[j]) { return false }
         // LB14 OP SP* × (before next, regardless of next)
