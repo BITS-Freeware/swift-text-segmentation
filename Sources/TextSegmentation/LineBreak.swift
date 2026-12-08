@@ -227,6 +227,8 @@ enum LineBreaker {
         // LB1: hard-break hard breaks
         if hardBreak.contains(w) { return true }
         if hardBreak.contains(v) { return false }
+        // LB8a: do not break after a raw ZWJ
+        if baseClass(cps[i]) == LB.zwj { return false }
         // LB7
         if v == LB.sp || v == LB.zw { return false }
         // LB8
