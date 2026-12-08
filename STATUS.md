@@ -3,7 +3,7 @@
 - **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14582/19346 passing; expected-failures.txt 4771 lines
 - **Last done:** M4 — LB13 no-break before CP/EX/SY/IS (effective classes); 15 lines now pass (expected-failures.txt 5154→4771); LineBreakTest 14582/19346; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — LB9 CM lookback (9.0 dominant ~3454); rewrite LineBreak.swift in spec's two-pass shape; then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
+- **Next step:** M4 — LB9 CM lookback in two-pass shape (9.0 dominant ~3454); note CI failure on STATUS commit (infra exit 143, not test failure); then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
 
 ## M4 starting diagnostic (2026-12-07, LB_DIAG=1, failures by expected rule, first differing gap; harness gap fixed this session)
 
