@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 19165/19346 passing; expected-failures.txt 181 lines
-- **Last done:** M4 — LB16: effective-class lookback for CL/CP × NS; 9 pruned; check.sh green
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 19178/19346 passing; expected-failures.txt 168 lines
+- **Last done:** M4 — LB28a full spec (4 arms, effective-class lookback); 13 pruned; check.sh green
 - **Last done (prior):** M4 — LB19 spec-shape (no break before QU-Pi, no break after QU-Pf); 288 pruned; check.sh green
-- **Next step:** M4 — re-run LB_DIAG and prune; attack 31.01/20.1/28.12/16.0 groups
+- **Next step:** M4 — re-run LB_DIAG; attack 20.1 (42), 8.1 (23), 28.12 (17), 16.0 (~9)
 
 ## M4 diagnostic (current; LB_DIAG=1, first differing gap)
 
