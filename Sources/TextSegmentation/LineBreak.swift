@@ -233,13 +233,19 @@ enum LineBreaker {
         if w == LB.zw { return true }
         // LB11
         if w == LB.wj || v == LB.wj { return false }
-        // LB12
-        if w == LB.gl || v == LB.gl { return false }
+        // LB12: no break after GL
+        if w == LB.gl { return false }
+        // LB12a: no break before GL except after SP/HY/HH
+        if v == LB.gl && w != LB.sp && w != LB.hy && w != LB.hh { return false }
         // LB13
         if v == LB.cl || v == LB.cp || v == LB.ex || v == LB.sy || v == LB.is_ { return false }
         // LB14 OP SP* × (before next, regardless of next)
         var k = i
-        while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
+        while k > 0 {
+            let raw = LineBreak.value(cps[k])
+            if raw == LB.sp || raw == LB.cm || raw == LB.zwj { k -= 1; continue }
+            break
+        }
         if k >= 0 && LineBreak.value(cps[k]) == LB.op { return false }
         // LB15a: no break after (special) Pi SP* — special immediately precedes Pi
         if isPi(cps[k]) {
