@@ -311,9 +311,8 @@ enum LineBreaker {
         // BB × (no break after BB)
         if w == LB.bb { return false }
         // LB21a: HL (HY|HH) × [^HL] — w is HY|HH, preceded by HL, break across is suppressed
-        if (w == LB.hy || w == LB.hh) && i > 0 && LineBreak.value(cps[i - 1]) == LB.hl {
-            let nextAfter = eff[j]
-            if nextAfter != LB.hl { return false }
+        if (w == LB.hy || w == LB.hh) && i > 0 && eff[i - 1] == LB.hl {
+            if v != LB.hl { return false }
         }
         // LB21b: SY × HL
         if nextRaw == LB.hl && w == LB.sy { return false }
