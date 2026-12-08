@@ -202,6 +202,22 @@ enum LineBreaker {
     }
 
     private static func allowsBreak(after i: Int, before j: Int, cps: [UInt32], eff: [UInt8]) -> Bool {
+        // LB9: no break inside a combining sequence (base + CM/ZWJ run inherit base class).
+        // Exception (LB10): a CM/ZWJ run whose base is SP/ZW/BK/CR/LF/NL or is at line start
+        // resolves to AL and may break.
+        var runStart = i
+        while runStart > 0 && (LineBreak.value(cps[runStart - 1]) == LB.cm || LineBreak.value(cps[runStart - 1]) == LB.zwj) { runStart -= 1 }
+        let isLeadingRun = runStart == 0 && (LineBreak.value(cps[0]) == LB.cm || LineBreak.value(cps[0]) == LB.zwj)
+        let baseRaw = isLeadingRun ? LB.xx : LineBreak.value(cps[runStart])
+        let specialBase = hardBreak.contains(baseRaw) || baseRaw == LB.sp || baseRaw == LB.zw
+        if !isLeadingRun && !specialBase {
+            var runEnd = runStart + 1
+            while runEnd < cps.count && (LineBreak.value(cps[runEnd]) == LB.cm || LineBreak.value(cps[runEnd]) == LB.zwj) { runEnd += 1 }
+            if i >= runStart && j < runEnd {
+                return false
+            }
+        }
+
         // Resolved classes for the two gap endpoints
         let w = eff[i]   // class of char at position i (effective)
         let v = eff[j]   // class of char at position j (effective)
