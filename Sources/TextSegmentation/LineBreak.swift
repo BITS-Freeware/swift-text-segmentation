@@ -70,7 +70,7 @@ enum LineBreaker {
 
     private static func isEastAsianWide(_ cp: UInt32) -> Bool {
         let v = EastAsianWidth.value(cp)
-        return v == 1 || v == 5
+        return v == 1 || v == 2 || v == 5   // F | H | W
     }
 
     /// Class of the code point, with the SA/CJ->AL/NS, SG->AL, XX->AL, AI->AL(EA) resolution.
@@ -155,10 +155,8 @@ enum LineBreaker {
     }
 
     private static func isEastAsianChar(_ cp: UInt32) -> Bool {
-        let v = LineBreak.value(cp)
-        if v == LB.id || v == LB.ai { return true }
-        if (v == LB.al || v == LB.sg || v == LB.xx || v == LB.sa) && isEastAsianWide(cp) { return true }
-        return false
+        // $EastAsian = any code point with ea=F|H|W
+        return isEastAsianWide(cp)
     }
 
     // §LB1 resolutions
@@ -191,11 +189,11 @@ enum LineBreaker {
     }
 
     private static func allowsBreak(after i: Int, before j: Int, cps: [UInt32]) -> Bool {
-        let prevRaw = LineBreak.value(cps[i])
-        let nextRaw = LineBreak.value(cps[j])
         // Resolved classes for the two gap endpoints
         let w = effectiveClass(cps, i)   // class of char at position i (effective)
         let v = effectiveClass(cps, j)   // class of char at position j (effective)
+        let prevRaw = w
+        let nextRaw = v
 
         // LB1: hard-break hard breaks
         if hardBreak.contains(w) { return true }
@@ -287,18 +285,18 @@ enum LineBreaker {
             if nextAfter != LB.hl { return false }
         }
         // LB21b: SY × HL
-        if nextRaw == LB.hl && LineBreak.value(cps[i]) == LB.sy { return false }
+        if nextRaw == LB.hl && w == LB.sy { return false }
         // LB22: no break before ellipses
         if v == LB.in_ { return false }
         // LB23: no break between (AL|HL) and NU
-        if (isAL(cps[i]) || isAL(cps[i]) == false && LineBreak.value(cps[i]) == LB.hl) && LineBreak.value(cps[j]) == LB.nu { return false }
-        if LineBreak.value(cps[i]) == LB.nu && (isAL(cps[j]) || LineBreak.value(cps[j]) == LB.hl) { return false }
+        if (isAL(cps[i]) || isAL(cps[i]) == false && w == LB.hl) && v == LB.nu { return false }
+        if w == LB.nu && (isAL(cps[j]) || v == LB.hl) { return false }
         // LB23a: PR × (ID|EB|EM); (ID|EB|EM) × PO
-        if (LineBreak.value(cps[i]) == LB.pr) && (isID(cps[j]) || LineBreak.value(cps[j]) == LB.eb || LineBreak.value(cps[j]) == LB.em) { return false }
-        if (isID(cps[i]) || LineBreak.value(cps[i]) == LB.eb || LineBreak.value(cps[i]) == LB.em) && LineBreak.value(cps[j]) == LB.po { return false }
+        if (w == LB.pr) && (isID(cps[j]) || v == LB.eb || v == LB.em) { return false }
+        if (isID(cps[i]) || w == LB.eb || w == LB.em) && v == LB.po { return false }
         // LB24: (PR|PO) × (AL|HL); (AL|HL) × (PR|PO)
-        if (LineBreak.value(cps[i]) == LB.pr || LineBreak.value(cps[i]) == LB.po) && (isAL(cps[j]) || LineBreak.value(cps[j]) == LB.hl) { return false }
-        if (isAL(cps[i]) || LineBreak.value(cps[i]) == LB.hl) && (LineBreak.value(cps[j]) == LB.pr || LineBreak.value(cps[j]) == LB.po) { return false }
+        if (w == LB.pr || w == LB.po) && (isAL(cps[j]) || v == LB.hl) { return false }
+        if (isAL(cps[i]) || w == LB.hl) && (v == LB.pr || v == LB.po) { return false }
         // LB25 numeric rules
         let wRaw = LineBreak.value(cps[i])
         let vRaw2 = LineBreak.value(cps[j])
@@ -319,25 +317,25 @@ enum LineBreaker {
         if isJLJV(cps[i]) && (isJLJV(cps[j]) || isJT(cps[j])) { return false }
         if isJT(cps[i]) && (isJT(cps[j]) || isJLJV(cps[j])) { return false }
         // LB27: (JL|JV|JT|H2|H3) × PO ; PR × (JL|JV|JT|H2|H3)
-        if (isJLJV(cps[i]) || isJT(cps[i])) && LineBreak.value(cps[j]) == LB.po { return false }
-        if LineBreak.value(cps[i]) == LB.pr && (isJLJV(cps[j]) || isJT(cps[j])) { return false }
+        if (isJLJV(cps[i]) || isJT(cps[i])) && v == LB.po { return false }
+        if w == LB.pr && (isJLJV(cps[j]) || isJT(cps[j])) { return false }
         // LB28: AL × AL
         let wEff2 = effectiveClass(cps, i)
         let vEff2 = effectiveClass(cps, j)
         if wEff2 == LB.al && vEff2 == LB.al { return false }
         if wEff2 == LB.hl && vEff2 == LB.hl { return false }
         // LB28a
-        if LineBreak.value(cps[i]) == LB.ap_ {
-            let nextVal = LineBreak.value(cps[j])
+        if w == LB.ap_ {
+            let nextVal = v
             if nextVal == LB.ak || nextVal == LB.as_ || cps[j] == 0x25CC { return false }
         }
         // LB29: IS × AL
-        if LineBreak.value(cps[i]) == LB.is_ && (isAL(cps[j]) || LineBreak.value(cps[j]) == LB.hl) { return false }
+        if w == LB.is_ && (isAL(cps[j]) || v == LB.hl) { return false }
         // LB30: (AL|HL|NU) × [OP-$EastAsian] ; [CP-$EastAsian] × (AL|HL|NU)
-        if (isAL(cps[i]) || isAL(cps[i]) == false && LineBreak.value(cps[i]) == LB.hl || LineBreak.value(cps[i]) == LB.nu) && !isEastAsianChar(cps[j]) && LineBreak.value(cps[j]) == LB.op { return false }
-        if !isEastAsianChar(cps[i]) && LineBreak.value(cps[i]) == LB.cp && (isAL(cps[j]) || LineBreak.value(cps[j]) == LB.hl || LineBreak.value(cps[j]) == LB.nu) { return false }
+        if (isAL(cps[i]) || isAL(cps[i]) == false && w == LB.hl || w == LB.nu) && !isEastAsianChar(cps[j]) && v == LB.op { return false }
+        if !isEastAsianChar(cps[i]) && w == LB.cp && (isAL(cps[j]) || v == LB.hl || v == LB.nu) { return false }
         // LB30a: sot (RI RI)* RI × RI ; [^RI] (RI RI)* RI × RI
-        if LineBreak.value(cps[i]) == LB.ri && LineBreak.value(cps[j]) == LB.ri {
+        if w == LB.ri && v == LB.ri {
             // count RI's immediately preceding position i
             var riCount = 0
             var k2 = i
@@ -345,8 +343,8 @@ enum LineBreaker {
             if riCount % 2 == 1 { return false }
         }
         // LB30b: EB × EM ; [Extended_Pictographic & Cn] × EM
-        if (LineBreak.value(cps[i]) == LB.eb) && LineBreak.value(cps[j]) == LB.em { return false }
-        if ExtendedPictographic.value(cps[i]) == 1 && isSafeCn(cps[i]) && LineBreak.value(cps[j]) == LB.em { return false }
+        if (w == LB.eb) && v == LB.em { return false }
+        if ExtendedPictographic.value(cps[i]) == 1 && isSafeCn(cps[i]) && v == LB.em { return false }
         // LB31: default break
         return true
     }
