@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 18558/19346 passing; expected-failures.txt 788 lines
-- **Last done:** M4 — LB20 (break before/after unresolved CB) implemented; 21 lines pruned; LineBreakTest 18558/19346; expected-failures.txt 788 lines; check.sh green. LB19/LB19a/LB21 spec-shape experiments tried and reverted (break HEAD-passing lines / add 10-108 unlisted failures); tree clean.
+- **Last done:** M4 — LB28 spec shape `(AL|HL) × (AL|HL)` across scripts; 49 lines pruned; LineBreakTest 18607/19346 (+49); expected-failures.txt 739 lines; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — investigate LB19/LB19a root cause (19.01 group, 108 failures; 19.12 37; 9.0 3454 still top). LB21 spec-shape needs careful handling (existing 1 unlisted-addition count is misleading). LB19a spec shape requires East Asian surround detection; deferred one round.
+- **Next step:** M4 — attack LB21 (31.01 group, 364) and LB30a/LB30b (28.0 604, 28.12 21); LB19/LB19a still deferred
 
 ## M4 starting diagnostic (2026-12-08 refresh; LB_DIAG=1, first differing gap)
 
