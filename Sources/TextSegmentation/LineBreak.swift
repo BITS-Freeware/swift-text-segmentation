@@ -352,8 +352,7 @@ enum LineBreaker {
         // LB28: AL × AL
         let wEff2 = eff[i]
         let vEff2 = eff[j]
-        if wEff2 == LB.al && vEff2 == LB.al { return false }
-        if wEff2 == LB.hl && vEff2 == LB.hl { return false }
+        if (wEff2 == LB.al || wEff2 == LB.hl) && (vEff2 == LB.al || vEff2 == LB.hl) { return false }
         // LB28a
         if w == LB.ap_ {
             let nextVal = v
