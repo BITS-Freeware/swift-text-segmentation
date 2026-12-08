@@ -1,7 +1,7 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 18537/19346 passing; expected-failures.txt 809 lines
-- **Last done:** M4 — LB12a SP/HY/HH exception + LB14/LB15a CM-skip in walkback; 278+270 now-passing lines pruned; LineBreakTest 18537/19346; check.sh green
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 18558/19346 passing; expected-failures.txt 788 lines
+- **Last done:** M4 — LB20 (break before/after unresolved CB) implemented; 21 lines pruned; LineBreakTest 18558/19346; expected-failures.txt 788 lines; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
 - **Next step:** M4 — attack next failure groups; shrink expected-failures.txt further (809 lines); then M5/M6/M7
 
@@ -51,6 +51,7 @@
 - Nothing.
 
 ## Log
+- 2026-12-08 (8972310): M4 — LB20 implemented; 21 lines pruned (809→788); LineBreakTest 18558/19346; check.sh green.
 - 2026-12-08 (9bbbe38): M4 — allowsBreak eff-aware; 852 lines pruned; LineBreakTest 15434/19346; check.sh green.
 - 2026-12-08 (222e086): M4 — eff-array restructure + per-rule diag example-printing block; LineBreakTest 14582/19346; check.sh green.
 - 2026-12-07 (1b0419c): M4 — LB13 effective-class CP/EX/SY/IS no-break fix; 15 lines pruned (5154→4771); LineBreakTest 14582/19346; check.sh green.
