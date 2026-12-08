@@ -289,6 +289,8 @@ enum LineBreaker {
         // break after Pf
         if w == LB.qu && isPf(cps[i]) { return true }
         if v == LB.qu && isPi(cps[j]) { return false }
+        // LB20: break before and after unresolved CB
+        if v == LB.cb || w == LB.cb { return true }
         // LB20a: no break after (sot|BK|CR|LF|NL|SP|ZW|CB|GL) (HY|HH) × (AL|HL)
         if w == LB.hy || w == LB.hh {
             var k = i
