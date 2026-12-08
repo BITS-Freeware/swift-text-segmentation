@@ -307,8 +307,9 @@ enum LineBreaker {
             }
         }
         // LB21: no break before BA/HH/HY/NS/BB; after acute accents
-        if v == LB.ba || v == LB.hh || v == LB.hy || v == LB.ns || v == LB.bb { return false }
-        // BB × (break after BB) — handled as default true
+        if v == LB.ba || v == LB.hh || v == LB.hy || v == LB.ns { return false }
+        // BB × (no break after BB)
+        if w == LB.bb { return false }
         // LB21a: HL (HY|HH) × [^HL] — w is HY|HH, preceded by HL, break across is suppressed
         if (w == LB.hy || w == LB.hh) && i > 0 && LineBreak.value(cps[i - 1]) == LB.hl {
             let nextAfter = eff[j]
