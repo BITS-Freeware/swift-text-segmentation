@@ -3,11 +3,11 @@
 - **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14582/19346 passing; expected-failures.txt 4771 lines
 - **Last done:** M4 — LB13 no-break before CP/EX/SY/IS (effective classes); 15 lines now pass (expected-failures.txt 5154→4771); LineBreakTest 14582/19346; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — LB9 CM lookback refinement (9.0 dominant ~3453 remaining); then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
+- **Next step:** M4 — LB9 CM lookback (9.0 dominant ~3454); rewrite LineBreak.swift in spec's two-pass shape; then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
 
 ## M4 starting diagnostic (2026-12-07, LB_DIAG=1, failures by expected rule, first differing gap; harness gap fixed this session)
 
-9.0 (3736) 13.03 (259) 18.0 (222) 14.0 (176) 31.01 (161) 15.11 (146) 19.01 (106) 24.03 (100) 21.05 (70) 28.0 (48) 20.1 (42) 19.02 (38) 19.12 (35) 8.1 (30) 30.01 (28) 23.02 (26) 19.13 (15) 28.12 (13) 20.02 (11) 8.0 (11) 29.0 (10) 16.0 (6) 24.02 (6) 25.05 (3) 30.22 (2) 5.01 (2) 15.3 (2) 17.0 (2) 25.06 (2) 30.02 (1)
+9.0 (3454) 18.0 (226) 14.0 (176) 31.01 (153) 15.11 (146) 19.01 (108) 24.03 (96) 21.05 (70) 28.0 (48) 20.1 (42) 19.02 (38) 19.12 (37) 8.1 (30) 30.01 (27) 23.02 (25) 19.13 (15) 28.12 (13) 8.0 (12) 20.02 (11) 16.0 (9) 24.02 (6) 25.05 (3) 25.06 (3) 15.3 (2) 5.01 (2) 17.0 (2) 30.22 (2) 29.0 (2) 30.02 (2) 25.14 (1) 18.0 (222) 14.0 (176) 31.01 (161) 15.11 (146) 19.01 (106) 24.03 (100) 21.05 (70) 28.0 (48) 20.1 (42) 19.02 (38) 19.12 (35) 8.1 (30) 30.01 (28) 23.02 (26) 19.13 (15) 28.12 (13) 20.02 (11) 8.0 (11) 29.0 (10) 16.0 (6) 24.02 (6) 25.05 (3) 30.22 (2) 5.01 (2) 15.3 (2) 17.0 (2) 25.06 (2) 30.02 (1)
 - **Blocked on:** nothing. The specification is fetched by `scripts/fetch-spec.sh` (git-ignored copy).
 
 ## Pass counts (2026-12-06)
