@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 18685/19346 passing; expected-failures.txt 661 lines
-- **Last done:** M4 — LB9 combining-sequence detection now uses resolved base class; 78 lines pruned; LineBreakTest 18685/19346; check.sh green
-- **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — attack LB21 (31.01 group, 364) and LB30a/LB30b (28.0 604, 28.12 21); LB19/LB19a still deferred
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 18868/19346 passing; expected-failures.txt 478 lines
+- **Last done:** M4 — LB21 BB x rule; 187 pruned; LineBreakTest 18868/19346; check.sh green
+- **Last done (prior):** M4 — LB9 combining-sequence detection uses resolved base class; 78 pruned; 661
+- **Next step:** M4 — attack LB19/LB19a unresolved-quotation rules (4 additions)
 
 ## M4 starting diagnostic (2026-12-08 refresh; LB_DIAG=1, first differing gap)
 
