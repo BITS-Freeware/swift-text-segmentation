@@ -351,11 +351,25 @@ enum LineBreaker {
         let wEff2 = eff[i]
         let vEff2 = eff[j]
         if (wEff2 == LB.al || wEff2 == LB.hl) && (vEff2 == LB.al || vEff2 == LB.hl) { return false }
-        // LB28a
-        if w == LB.ap_ {
-            let nextVal = v
-            if nextVal == LB.ak || nextVal == LB.as_ || cps[j] == 0x25CC { return false }
+        // LB28a: AP × (AK|◌|AS) ; (AK|◌|AS) × (VF|VI) ; (AK|◌|AS) VI × (AK|◌) ; (AK|◌|AS) × (AK|◌|AS) VF
+        let isDotted = (cps[j] == 0x25CC)
+        func leftAKAS(_ pos: Int) -> Bool {
+            let cp = cps[pos]
+            if cp == 0x25CC { return true }
+            let cl = LineBreak.value(cp)
+            return cl == LB.ak || cl == LB.as_
         }
+        func rightAKAS() -> Bool {
+            return (v == LB.ak || v == LB.as_) || isDotted
+        }
+        // AP × (AK|◌|AS)
+        if w == LB.ap_ && rightAKAS() { return false }
+        // (AK|◌|AS) × (VF|VI)
+        if leftAKAS(i) && (v == LB.vf || v == LB.vi) { return false }
+        // (AK|◌|AS) VI × (AK|◌)
+        if w == LB.vi && i >= 1 && leftAKAS(i - 1) && (v == LB.ak || isDotted) { return false }
+        // (AK|◌|AS) × (AK|◌|AS) VF
+        if leftAKAS(i) && rightAKAS() && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.vf { return false }
         // LB29: IS × AL
         if w == LB.is_ && ((eff[j] == LB.al) || v == LB.hl) { return false }
         // LB30: (AL|HL|NU) × [OP-$EastAsian] ; [CP-$EastAsian] × (AL|HL|NU)
