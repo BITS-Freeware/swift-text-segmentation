@@ -12,27 +12,18 @@ LineBreakTest.txt:2191: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:2193: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:2268: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:2270: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:4054: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:4058: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:4071: M4: in progress - LB rules not yet implemented
 LineBreakTest.txt:4075: M4: in progress - LB rules not yet implemented
 LineBreakTest.txt:4079: M4: in progress - LB rules not yet implemented
 LineBreakTest.txt:4083: M4: in progress - LB rules not yet implemented
-LineBreakTest.txt:4146: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:4330: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:4334: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:4347: M4: in progress - LB rules not yet implemented
 LineBreakTest.txt:4351: M4: in progress - LB rules not yet implemented
 LineBreakTest.txt:4355: M4: in progress - LB rules not yet implemented
 LineBreakTest.txt:4359: M4: in progress - LB rules not yet implemented
-LineBreakTest.txt:4422: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:4606: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:4610: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:4623: M4: in progress
 LineBreakTest.txt:4627: M4: in progress
 LineBreakTest.txt:4631: M4: in progress
 LineBreakTest.txt:4635: M4: in progress
-LineBreakTest.txt:4698: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:5423: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:6747: M4: in progress - LB rules not yet implemented
 LineBreakTest.txt:6749: M4: in progress

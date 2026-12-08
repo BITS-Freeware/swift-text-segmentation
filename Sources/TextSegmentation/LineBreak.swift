@@ -273,7 +273,7 @@ enum LineBreaker {
         if v == LB.ns {
             var k = i
             while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
-            if k >= 0 && (LineBreak.value(cps[k]) == LB.cl || LineBreak.value(cps[k]) == LB.cp) { return false }
+            if k >= 0 && (eff[k] == LB.cl || eff[k] == LB.cp) { return false }
         }
         // LB17: B2 SP* × B2
         if w == LB.b2 && v == LB.b2 { return false }
