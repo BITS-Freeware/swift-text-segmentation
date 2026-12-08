@@ -356,16 +356,17 @@ enum LineBreaker {
         func leftAKAS(_ pos: Int) -> Bool {
             let cp = cps[pos]
             if cp == 0x25CC { return true }
-            let cl = LineBreak.value(cp)
+            let cl = eff[pos]
             return cl == LB.ak || cl == LB.as_
         }
+        let isDottedLeft = (cps[i] == 0x25CC)
         func rightAKAS() -> Bool {
             return (v == LB.ak || v == LB.as_) || isDotted
         }
         // AP × (AK|◌|AS)
         if w == LB.ap_ && rightAKAS() { return false }
         // (AK|◌|AS) × (VF|VI)
-        if leftAKAS(i) && (v == LB.vf || v == LB.vi) { return false }
+        if (leftAKAS(i) || isDottedLeft) && (v == LB.vf || v == LB.vi) { return false }
         // (AK|◌|AS) VI × (AK|◌)
         if w == LB.vi && i >= 1 && leftAKAS(i - 1) && (v == LB.ak || isDotted) { return false }
         // (AK|◌|AS) × (AK|◌|AS) VF
