@@ -221,8 +221,6 @@ enum LineBreaker {
         if w == LB.gl || v == LB.gl { return false }
         // LB13
         if v == LB.cl || v == LB.cp || v == LB.ex || v == LB.sy || v == LB.is_ { return false }
-        // LB3 (AI)
-        if isAI(cps[i]) && isAI(cps[j]) { return false }
         // LB14 OP SP* × (before next, regardless of next)
         var k = i
         while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
@@ -302,14 +300,14 @@ enum LineBreaker {
         // LB22: no break before ellipses
         if v == LB.in_ { return false }
         // LB23: no break between (AL|HL) and NU
-        if (isAL(cps[i]) || isAL(cps[i]) == false && w == LB.hl) && v == LB.nu { return false }
-        if w == LB.nu && (isAL(cps[j]) || v == LB.hl) { return false }
+        if ((eff[i] == LB.al) || w == LB.hl && eff[i] != LB.al) && v == LB.nu { return false }
+        if w == LB.nu && ((eff[j] == LB.al) || v == LB.hl) { return false }
         // LB23a: PR × (ID|EB|EM); (ID|EB|EM) × PO
-        if (w == LB.pr) && (isID(cps[j]) || v == LB.eb || v == LB.em) { return false }
-        if (isID(cps[i]) || w == LB.eb || w == LB.em) && v == LB.po { return false }
+        if (w == LB.pr) && ((eff[j] == LB.id) || v == LB.eb || v == LB.em) { return false }
+        if ((eff[i] == LB.id) || w == LB.eb || w == LB.em) && v == LB.po { return false }
         // LB24: (PR|PO) × (AL|HL); (AL|HL) × (PR|PO)
-        if (w == LB.pr || w == LB.po) && (isAL(cps[j]) || v == LB.hl) { return false }
-        if (isAL(cps[i]) || w == LB.hl) && (v == LB.pr || v == LB.po) { return false }
+        if (w == LB.pr || w == LB.po) && ((eff[j] == LB.al) || v == LB.hl) { return false }
+        if ((eff[i] == LB.al) || w == LB.hl) && (v == LB.pr || v == LB.po) { return false }
         // LB25 numeric rules
         let wRaw = LineBreak.value(cps[i])
         let vRaw2 = LineBreak.value(cps[j])
@@ -327,11 +325,11 @@ enum LineBreaker {
         if wRaw == LB.cp && vRaw2 == LB.po { return false }
         if wRaw == LB.cp && vRaw2 == LB.pr { return false }
         // LB26: Korean syllable
-        if isJLJV(cps[i]) && (isJLJV(cps[j]) || isJT(cps[j])) { return false }
-        if isJT(cps[i]) && (isJT(cps[j]) || isJLJV(cps[j])) { return false }
+        if (eff[i] == LB.jl_ || eff[i] == LB.jv_ || eff[i] == LB.h2 || eff[i] == LB.h3) && ((eff[j] == LB.jl_ || eff[j] == LB.jv_ || eff[j] == LB.h2 || eff[j] == LB.h3) || (eff[j] == LB.jt)) { return false }
+        if (eff[i] == LB.jt) && ((eff[j] == LB.jt) || (eff[j] == LB.jl_ || eff[j] == LB.jv_ || eff[j] == LB.h2 || eff[j] == LB.h3)) { return false }
         // LB27: (JL|JV|JT|H2|H3) × PO ; PR × (JL|JV|JT|H2|H3)
-        if (isJLJV(cps[i]) || isJT(cps[i])) && v == LB.po { return false }
-        if w == LB.pr && (isJLJV(cps[j]) || isJT(cps[j])) { return false }
+        if ((eff[i] == LB.jl_ || eff[i] == LB.jv_ || eff[i] == LB.h2 || eff[i] == LB.h3) || (eff[i] == LB.jt)) && v == LB.po { return false }
+        if w == LB.pr && ((eff[j] == LB.jl_ || eff[j] == LB.jv_ || eff[j] == LB.h2 || eff[j] == LB.h3) || (eff[j] == LB.jt)) { return false }
         // LB28: AL × AL
         let wEff2 = eff[i]
         let vEff2 = eff[j]
@@ -343,10 +341,10 @@ enum LineBreaker {
             if nextVal == LB.ak || nextVal == LB.as_ || cps[j] == 0x25CC { return false }
         }
         // LB29: IS × AL
-        if w == LB.is_ && (isAL(cps[j]) || v == LB.hl) { return false }
+        if w == LB.is_ && ((eff[j] == LB.al) || v == LB.hl) { return false }
         // LB30: (AL|HL|NU) × [OP-$EastAsian] ; [CP-$EastAsian] × (AL|HL|NU)
-        if (isAL(cps[i]) || isAL(cps[i]) == false && w == LB.hl || w == LB.nu) && !isEastAsianChar(cps[j]) && v == LB.op { return false }
-        if !isEastAsianChar(cps[i]) && w == LB.cp && (isAL(cps[j]) || v == LB.hl || v == LB.nu) { return false }
+        if ((eff[i] == LB.al) || w == LB.hl && eff[i] != LB.al || w == LB.nu) && !isEastAsianChar(cps[j]) && v == LB.op { return false }
+        if !isEastAsianChar(cps[i]) && w == LB.cp && ((eff[j] == LB.al) || v == LB.hl || v == LB.nu) { return false }
         // LB30a: sot (RI RI)* RI × RI ; [^RI] (RI RI)* RI × RI
         if w == LB.ri && v == LB.ri {
             // count RI's immediately preceding position i
