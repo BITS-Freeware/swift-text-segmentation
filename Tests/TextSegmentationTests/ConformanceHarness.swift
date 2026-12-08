@@ -149,12 +149,15 @@ final class ConformanceHarnessTests: XCTestCase {
             let close = comment.range(of: "]", range: open.upperBound..<comment.endIndex)
             guard let c = close else { break }
             let inner = comment[open.upperBound..<c.lowerBound]
-            if inner.count == 4 || inner.count == 5 {
+            if inner.count >= 3 && inner.count <= 5 && inner.first!.isNumber && inner.contains(".") {
                 rules.append(String(inner))
             }
             search = c.upperBound
         }
-        return rules
+        // Comment rules are aligned to boundary positions: first is sot,
+        // then one per internal gap, last is eot. Keep the internal gaps.
+        guard rules.count >= 2 else { return [] }
+        return Array(rules.dropFirst().dropLast())
     }
 
     private func firstDiff(_ c: Case, _ exp: Set<Int>, _ lib: Set<Int>) -> (index: Int, offset: Int)? {

@@ -3,11 +3,11 @@
 - **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14033/19346 passing; expected-failures.txt 5313 lines
 - **Last done:** M4 — LB21 BB arms + LB30b Extended_Pictographic&Cn; LineBreakTest 14033/19346; expected-failures.txt 5313 lines; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — rewrite LineBreak.swift in the spec's two-pass shape (prohibited-break pairing + reinterpretation, LB 17-41); dominant failing rules 7.01 (1820) and 31.01 (803)
+- **Next step:** M4 — fix LB9 CM lookback first (9.0 dominant, 3736 failures); then LB14/LB18/LB13; rewrite LineBreak.swift in the spec's two-pass shape
 
-## M4 starting diagnostic (2026-12-07, LB_DIAG=1, failures by expected rule, first differing gap)
+## M4 starting diagnostic (2026-12-07, LB_DIAG=1, failures by expected rule, first differing gap; harness gap fixed this session)
 
-18.0 (351) 13.03 (164) 31.01 (161) 28.0 (130) 15.21 (128) 22.0 (100) 15.11 (93) 21.04 (76) 19.01 (68) 24.03 (66) 21.02 (65) 19.1 (48) 19.02 (45) 21.05 (38) 19.12 (32) 24.02 (26) 20.1 (21) 23.02 (16) 19.11 (16) 30.01 (15) 19.13 (14) 23.13 (13) 27.02 (11) 27.01 (11) 30.02 (11) 23.03 (9) 28.12 (9) 16.0 (8) 23.12 (7) 25.15 (7)
+9.0 (3736) 13.03 (259) 18.0 (222) 14.0 (176) 31.01 (161) 15.11 (146) 19.01 (106) 24.03 (100) 21.05 (70) 28.0 (48) 20.1 (42) 19.02 (38) 19.12 (35) 8.1 (30) 30.01 (28) 23.02 (26) 19.13 (15) 28.12 (13) 20.02 (11) 8.0 (11) 29.0 (10) 16.0 (6) 24.02 (6) 25.05 (3) 30.22 (2) 5.01 (2) 15.3 (2) 17.0 (2) 25.06 (2) 30.02 (1)
 - **Blocked on:** nothing. The specification is fetched by `scripts/fetch-spec.sh` (git-ignored copy).
 
 ## Pass counts (2026-12-06)
