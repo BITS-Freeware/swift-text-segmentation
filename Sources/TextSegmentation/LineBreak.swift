@@ -206,13 +206,13 @@ enum LineBreaker {
         // Exception (LB10): a CM/ZWJ run whose base is SP/ZW/BK/CR/LF/NL or is at line start
         // resolves to AL and may break.
         var runStart = i
-        while runStart > 0 && (LineBreak.value(cps[runStart - 1]) == LB.cm || LineBreak.value(cps[runStart - 1]) == LB.zwj) { runStart -= 1 }
-        let isLeadingRun = runStart == 0 && (LineBreak.value(cps[0]) == LB.cm || LineBreak.value(cps[0]) == LB.zwj)
-        let baseRaw = isLeadingRun ? LB.xx : LineBreak.value(cps[runStart])
+        while runStart > 0 && (baseClass(cps[runStart - 1]) == LB.cm || baseClass(cps[runStart - 1]) == LB.zwj) { runStart -= 1 }
+        let isLeadingRun = runStart == 0 && (baseClass(cps[0]) == LB.cm || baseClass(cps[0]) == LB.zwj)
+        let baseRaw = isLeadingRun ? LB.xx : baseClass(cps[runStart])
         let specialBase = hardBreak.contains(baseRaw) || baseRaw == LB.sp || baseRaw == LB.zw
         if !isLeadingRun && !specialBase {
             var runEnd = runStart + 1
-            while runEnd < cps.count && (LineBreak.value(cps[runEnd]) == LB.cm || LineBreak.value(cps[runEnd]) == LB.zwj) { runEnd += 1 }
+            while runEnd < cps.count && (baseClass(cps[runEnd]) == LB.cm || baseClass(cps[runEnd]) == LB.zwj) { runEnd += 1 }
             if i >= runStart && j < runEnd {
                 return false
             }
