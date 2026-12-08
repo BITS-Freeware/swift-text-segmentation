@@ -285,10 +285,8 @@ enum LineBreaker {
         // LB18: break after SP
         if w == LB.sp { return true }
         // LB19: no break after Pi-ish (QU) and before Pf-ish — handled isPi/isPf closures
-        if w == LB.qu && isPi(cps[i]) { return false }  // no break after Pi (after QU-Pi)
-        // break after Pf
-        if w == LB.qu && isPf(cps[i]) { return true }
-        if v == LB.qu && isPi(cps[j]) { return false }
+        if w == LB.qu && !isPi(cps[i]) { return false }  // no break before QU-Pi
+        if v == LB.qu && !isPf(cps[j]) { return false }  // no break after QU-Pf
         // LB20: break before and after unresolved CB
         if v == LB.cb || w == LB.cb { return true }
         // LB20a: no break after (sot|BK|CR|LF|NL|SP|ZW|CB|GL) (HY|HH) × (AL|HL)
