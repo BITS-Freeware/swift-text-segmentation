@@ -241,18 +241,13 @@ enum LineBreaker {
         var k = i
         while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
         if k >= 0 && LineBreak.value(cps[k]) == LB.op { return false }
-        // LB15a/b: no break before Pi after (sot|BK|CR|LF|NL|OP|QU|GL|SP|ZW)+spaces
-        if isPi(cps[j]) {
-            var k = i
-            while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
-            if k >= 0 {
-                let cls = LineBreak.value(cps[k])
-                if cls == LB.op || cls == LB.qu || cls == LB.gl || cls == LB.sp || cls == LB.zw || cls == LB.bk || cls == LB.cr || cls == LB.lf || cls == LB.nl {
-                    return false
-                }
-                // sot: no preceding char
-            } else {
-                // no preceding char → sot (handled separately)
+        // LB15a: no break after (special) Pi SP* — special immediately precedes Pi
+        if isPi(cps[k]) {
+            if k == 0 {
+                return false // sot + Pi + SP* ×
+            }
+            let cls = LineBreak.value(cps[k - 1])
+            if cls == LB.bk || cls == LB.cr || cls == LB.lf || cls == LB.nl || cls == LB.op || cls == LB.qu || cls == LB.gl || cls == LB.sp || cls == LB.zw {
                 return false
             }
         }
