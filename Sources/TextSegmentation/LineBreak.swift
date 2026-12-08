@@ -160,38 +160,51 @@ enum LineBreaker {
     }
 
     // §LB1 resolutions
-    private static func effectiveClass(_ cps: [UInt32], _ i: Int) -> UInt8 {
-        // resolved class of cps[i], with CM/ZWJ lookback per LB9/LB10
-        let raw = baseClass(cps[i])
-        if raw != LB.cm && raw != LB.zwj { return raw }
-        // look back over combining marks/ZWJ
-        var j = i
-        while j >= 0 {
-            let prev = baseClass(cps[j])
-            if prev == LB.cm || prev == LB.zwj { j -= 1; continue }
-            if hardBreak.contains(prev) || prev == LB.sp || prev == LB.zw { return LB.al }
-            return prev
+    // Spec LB9: CM/ZWJ sequences inherit the base char's class except after sot/BK/CR/LF/NL/SP/ZW,
+    // where they resolve to AL. LB10: CM/ZWJ at line start (after SP/BK/CR/LF/NL/ZW) -> AL.
+    // We precompute the effective class for every position once per string.
+    private static func computeEffectiveClasses(_ cps: [UInt32]) -> [UInt8] {
+        var eff = [UInt8](repeating: LB.xx, count: cps.count)
+        for i in 0..<cps.count {
+            let raw = baseClass(cps[i])
+            if raw != LB.cm && raw != LB.zwj { eff[i] = raw; continue }
+            // look back over CM/ZWJ run
+            var j = i
+            var baseRaw: UInt8 = LB.al
+            var found = false
+            while j >= 0 {
+                let prev = baseClass(cps[j])
+                if prev == LB.cm || prev == LB.zwj { j -= 1; continue }
+                if hardBreak.contains(prev) || prev == LB.sp || prev == LB.zw { baseRaw = LB.al }
+                else { baseRaw = prev }
+                found = true
+                break
+            }
+            if !found { baseRaw = LB.al }  // entirely leading CM/ZWJ run → sot → AL
+            eff[i] = baseRaw
         }
-        return LB.al
+        // LB10 reinterpretation handled implicitly by the lookback (CM-after-SP → AL).
+        return eff
     }
 
     static func internalBreaks(_ cps: [UInt32]) -> [Int] {
         guard cps.count > 1 else { return [] }
+        let eff = computeEffectiveClasses(cps)
         var offsets: [Int] = []
         var utf16 = 0
         for i in 0..<cps.count - 1 {
             utf16 += cps[i] <= 0xFFFF ? 1 : 2
-            if allowsBreak(after: i, before: i + 1, cps: cps) {
+            if allowsBreak(after: i, before: i + 1, cps: cps, eff: eff) {
                 offsets.append(utf16)
             }
         }
         return offsets
     }
 
-    private static func allowsBreak(after i: Int, before j: Int, cps: [UInt32]) -> Bool {
+    private static func allowsBreak(after i: Int, before j: Int, cps: [UInt32], eff: [UInt8]) -> Bool {
         // Resolved classes for the two gap endpoints
-        let w = effectiveClass(cps, i)   // class of char at position i (effective)
-        let v = effectiveClass(cps, j)   // class of char at position j (effective)
+        let w = eff[i]   // class of char at position i (effective)
+        let v = eff[j]   // class of char at position j (effective)
         let prevRaw = w
         let nextRaw = v
 
@@ -232,7 +245,7 @@ enum LineBreaker {
         // LB15b: no break before Pf at end / before SP|GL|WJ|CL|QU|CP|EX|IS|SY|BK|CR|LF|NL|ZW|eot
         if isPf(cps[j]) {
             // look at next char after j
-            let afterClass = j + 1 < cps.count ? effectiveClass(cps, j + 1) : nil
+            let afterClass = j + 1 < cps.count ? eff[j + 1] : nil
             if afterClass == nil { return false } // eot
             if afterClass == LB.sp || afterClass == LB.gl || afterClass == LB.wj || afterClass == LB.cl || afterClass == LB.qu || afterClass == LB.cp || afterClass == LB.ex || afterClass == LB.is_ || afterClass == LB.sy || afterClass == LB.bk || afterClass == LB.cr || afterClass == LB.lf || afterClass == LB.nl || afterClass == LB.zw {
                 return false
@@ -281,7 +294,7 @@ enum LineBreaker {
         // BB × (break after BB) — handled as default true
         // LB21a: HL (HY|HH) × [^HL] — w is HY|HH, preceded by HL, break across is suppressed
         if (w == LB.hy || w == LB.hh) && i > 0 && LineBreak.value(cps[i - 1]) == LB.hl {
-            let nextAfter = effectiveClass(cps, j)
+            let nextAfter = eff[j]
             if nextAfter != LB.hl { return false }
         }
         // LB21b: SY × HL
@@ -320,8 +333,8 @@ enum LineBreaker {
         if (isJLJV(cps[i]) || isJT(cps[i])) && v == LB.po { return false }
         if w == LB.pr && (isJLJV(cps[j]) || isJT(cps[j])) { return false }
         // LB28: AL × AL
-        let wEff2 = effectiveClass(cps, i)
-        let vEff2 = effectiveClass(cps, j)
+        let wEff2 = eff[i]
+        let vEff2 = eff[j]
         if wEff2 == LB.al && vEff2 == LB.al { return false }
         if wEff2 == LB.hl && vEff2 == LB.hl { return false }
         // LB28a

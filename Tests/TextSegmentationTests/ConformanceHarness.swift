@@ -229,6 +229,23 @@ final class ConformanceHarnessTests: XCTestCase {
             for (rule, count) in diagCounts.sorted(by: { $0.value > $1.value }).prefix(30) {
                 print("\(count)  \(rule)")
             }
+            // one example failing line per rule, so the diag is actionable
+            var shown: [String: Int] = [:]
+            for file in files where file.name == "LineBreakTest.txt" {
+                for c in loadCases(file.name) {
+                    let expOff = expectedOffsets(c); let libOff = libraryOffsets(c, kind: file.kind)
+                    if expOff != libOff, let d = firstDiff(c, expOff, libOff) {
+                        let rules = commentRules(c)
+                        if d.index < rules.count {
+                            let r = rules[d.index]
+                            if shown[r, default: 0] < 3 {
+                                shown[r] = shown[r, default: 0] + 1
+                                print("  example \(r): \(c.file):\(c.line)")
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         // Stale entries: listed but not a data line.
