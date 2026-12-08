@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 17989/19346 passing; expected-failures.txt 1357 lines
-- **Last done:** M4 — spec-pattern LB15a; 64 now-passing lines pruned; 1 unlisted line (14023, unresolved-QU handling) added; LineBreakTest 17989/19346; check.sh green
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 18537/19346 passing; expected-failures.txt 809 lines
+- **Last done:** M4 — LB12a SP/HY/HH exception + LB14/LB15a CM-skip in walkback; 278+270 now-passing lines pruned; LineBreakTest 18537/19346; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — attack 18.0/14.0/31.01 failure groups; shrink expected-failures.txt further (1357 lines); then M5/M6/M7
+- **Next step:** M4 — attack next failure groups; shrink expected-failures.txt further (809 lines); then M5/M6/M7
 
 ## M4 starting diagnostic (2026-12-08 refresh; LB_DIAG=1, first differing gap)
 
