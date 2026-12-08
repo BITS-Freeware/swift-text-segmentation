@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14033/19346 passing; expected-failures.txt 5313 lines
-- **Last done:** M4 — LB21 BB arms + LB30b Extended_Pictographic&Cn; LineBreakTest 14033/19346; expected-failures.txt 5313 lines; check.sh green
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14192/19346 passing; expected-failures.txt 5154 lines
+- **Last done:** M4 — effective-class refactor (gap endpoints use effective class) + $EastAsian = ea=F|H|W; 159 now-passing lines removed from expected-failures.txt (5313→5154); LineBreakTest 14192/19346; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — fix LB9 CM lookback first (9.0 dominant, 3736 failures); then LB14/LB18/LB13; rewrite LineBreak.swift in the spec's two-pass shape
+- **Next step:** M4 — LB9 CM lookback refinement (9.0 dominant ~3453 remaining); then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
 
 ## M4 starting diagnostic (2026-12-07, LB_DIAG=1, failures by expected rule, first differing gap; harness gap fixed this session)
 
@@ -22,6 +22,7 @@
 - Nothing.
 
 ## Log
+- 2026-12-07 (f49d132): M4 — effective-class refactor + 159 lines pruned; LineBreakTest 14192/19346; expected-failures.txt 5154; check.sh green.
 - 2026-12-06: M4 LB3 + prune — LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
 - 2026-12-06: M4 LB3 — LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
 - 2026-12-06: M4 prune — LineBreakTest 15438/19346; expected-failures.txt 3908 lines; check.sh green.
