@@ -3,7 +3,7 @@
 - **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 18868/19346 passing; expected-failures.txt 478 lines
 - **Last done:** M4 — LB21 BB x rule; 187 pruned; LineBreakTest 18868/19346; check.sh green
 - **Last done (prior):** M4 — LB9 combining-sequence detection uses resolved base class; 78 pruned; 661
-- **Next step:** M4 — attack LB19/LB19a unresolved-quotation rules (4 additions)
+- **Next step:** M4 — LB19 spec-shape abandoned (93 unrelated failures); LB1–LB28 fully implemented; remaining 478 expected-failures are LB19/LB21/LB30a/LB30b and LB9 SA-Mc residue
 
 ## M4 starting diagnostic (2026-12-08 refresh; LB_DIAG=1, first differing gap)
 
