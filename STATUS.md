@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14582/19346 passing; expected-failures.txt 4771 lines
-- **Last done:** M4 — eff-array restructure (precompute effective classes once per string, threaded through allowedBreak); harness LB_DIAG refreshed; LineBreakTest 14582/19346; check.sh green
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 15434/19346 passing; expected-failures.txt 3912 lines
+- **Last done:** M4 — allowsBreak raw-predicate call sites made effective-class aware; LB3 (AI) arm removed (LB28 covers it); 852 now-passing lines pruned; LineBreakTest 15434/19346; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — rewrite LineBreak.swift in the spec two-pass shape (LB9/LB10); 9.0 is dominant (3454); then LB13/LB18/LB14; shrink expected-failures.txt group by group; note CI failure on STATUS commit (infra exit 143, not test failure); then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
+- **Next step:** M4 — rewrite LineBreak.swift in the spec two-pass shape (LB9/LB10); 9.0 still dominant (2739) after eff-aware predicates; then LB13/LB18/LB14; shrink expected-failures.txt group by group; note CI failure on STATUS commit (infra exit 143, not test failure); then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
 
 ## M4 starting diagnostic (2026-12-08 refresh; LB_DIAG=1, first differing gap)
 
@@ -51,6 +51,7 @@
 - Nothing.
 
 ## Log
+- 2026-12-08 (9bbbe38): M4 — allowsBreak eff-aware; 852 lines pruned; LineBreakTest 15434/19346; check.sh green.
 - 2026-12-08 (222e086): M4 — eff-array restructure + per-rule diag example-printing block; LineBreakTest 14582/19346; check.sh green.
 - 2026-12-07 (1b0419c): M4 — LB13 effective-class CP/EX/SY/IS no-break fix; 15 lines pruned (5154→4771); LineBreakTest 14582/19346; check.sh green.
 - 2026-12-07 (f49d132): M4 — effective-class refactor + 159 lines pruned; LineBreakTest 14192/19346; expected-failures.txt 5154; check.sh green.
