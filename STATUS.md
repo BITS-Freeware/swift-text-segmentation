@@ -1,15 +1,44 @@
 # Status
 
 - **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 14582/19346 passing; expected-failures.txt 4771 lines
-- **Last done:** M4 — LB13 no-break before CP/EX/SY/IS (effective classes); 15 lines now pass (expected-failures.txt 5154→4771); LineBreakTest 14582/19346; check.sh green
+- **Last done:** M4 — eff-array restructure (precompute effective classes once per string, threaded through allowedBreak); harness LB_DIAG refreshed; LineBreakTest 14582/19346; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — LB9 CM lookback in two-pass shape (9.0 dominant ~3454); note CI failure on STATUS commit (infra exit 143, not test failure); then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
+- **Next step:** M4 — rewrite LineBreak.swift in the spec two-pass shape (LB9/LB10); 9.0 is dominant (3454); then LB13/LB18/LB14; shrink expected-failures.txt group by group; note CI failure on STATUS commit (infra exit 143, not test failure); then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
 
-## M4 starting diagnostic (2026-12-07, LB_DIAG=1, failures by expected rule, first differing gap; harness gap fixed this session)
+## M4 starting diagnostic (2026-12-08 refresh; LB_DIAG=1, first differing gap)
 
-9.0 (3454) 18.0 (226) 14.0 (176) 31.01 (153) 15.11 (146) 19.01 (108) 24.03 (96) 21.05 (70) 28.0 (48) 20.1 (42) 19.02 (38) 19.12 (37) 8.1 (30) 30.01 (27) 23.02 (25) 19.13 (15) 28.12 (13) 8.0 (12) 20.02 (11) 16.0 (9) 24.02 (6) 25.05 (3) 25.06 (3) 15.3 (2) 5.01 (2) 17.0 (2) 30.22 (2) 29.0 (2) 30.02 (2) 25.14 (1) 18.0 (222) 14.0 (176) 31.01 (161) 15.11 (146) 19.01 (106) 24.03 (100) 21.05 (70) 28.0 (48) 20.1 (42) 19.02 (38) 19.12 (35) 8.1 (30) 30.01 (28) 23.02 (26) 19.13 (15) 28.12 (13) 20.02 (11) 8.0 (11) 29.0 (10) 16.0 (6) 24.02 (6) 25.05 (3) 30.22 (2) 5.01 (2) 15.3 (2) 17.0 (2) 25.06 (2) 30.02 (1)
-- **Blocked on:** nothing. The specification is fetched by `scripts/fetch-spec.sh` (git-ignored copy).
+3454  9.0
+226  18.0
+176  14.0
+153  31.01
+146  15.11
+108  19.01
+96  24.03
+70  21.05
+48  28.0
+42  20.1
+38  19.02
+37  19.12
+30  8.1
+27  30.01
+25  23.02
+15  19.13
+13  28.12
+12  8.0
+11  20.02
+9  16.0
+6  24.02
+3  25.06
+3  25.05
+2  5.01
+2  30.02
+2  30.22
+2  29.0
+2  15.3
+2  17.0
+1  23.03
 
+- 58 lines in head-30 tail: 31.01 (153), 15.11 (146), 19.01 (108), 24.03 (96), 21.05 (70), 28.0 (48), 20.1 (42), 19.02 (38), 19.12 (37), 8.1 (30), 30.01 (27), 23.02 (25), 19.13 (15), 28.12 (13), 8.0 (12), 20.02 (11), 16.0 (9), 24.02 (6), 25.06 (3), 25.05 (3), 5.01 (2), 30.02 (2), 30.22 (2), 29.0 (2), 15.3 (2), 17.0 (2), 23.03 (1)
 ## Pass counts (2026-12-06)
 
 - GraphemeBreakTest.txt: 853/853
@@ -22,6 +51,7 @@
 - Nothing.
 
 ## Log
+- 2026-12-08 (222e086): M4 — eff-array restructure + per-rule diag example-printing block; LineBreakTest 14582/19346; check.sh green.
 - 2026-12-07 (1b0419c): M4 — LB13 effective-class CP/EX/SY/IS no-break fix; 15 lines pruned (5154→4771); LineBreakTest 14582/19346; check.sh green.
 - 2026-12-07 (f49d132): M4 — effective-class refactor + 159 lines pruned; LineBreakTest 14192/19346; expected-failures.txt 5154; check.sh green.
 - 2026-12-06: M4 LB3 + prune — LineBreakTest 15446/19346; expected-failures.txt 3900 lines; check.sh green.
