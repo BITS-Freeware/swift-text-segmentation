@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 15434/19346 passing; expected-failures.txt 3912 lines
-- **Last done:** M4 — allowsBreak raw-predicate call sites made effective-class aware; LB3 (AI) arm removed (LB28 covers it); 852 now-passing lines pruned; LineBreakTest 15434/19346; check.sh green
+- **Current milestone:** M4 (line breaking) — in progress; LineBreakTest 17921/19346 passing; expected-failures.txt 1425 lines
+- **Last done:** M4 — LB9 span ban with LB10 reset exception (CM/ZWJ run after SP/ZW/BK/CR/LF/NL or at line start resolves to AL, may break); 2492 now-passing lines pruned; 5 CM/ZWJ-after-SP lines added as in-progress; LineBreakTest 17921/19346; check.sh green
 - **Last done (prior):** M4 — SAMnMc table generated from LineBreak.txt # comments; LineBreak.swift uses SAMnMc.value for SA split (was GeneralCategory); expected-failures.txt shrunk 3894 -> 5316 (now-passing 1903 removed, 3010 unlisted added + 407 pre-existing stale removed)
-- **Next step:** M4 — rewrite LineBreak.swift in the spec two-pass shape (LB9/LB10); 9.0 still dominant (2739) after eff-aware predicates; then LB13/LB18/LB14; shrink expected-failures.txt group by group; note CI failure on STATUS commit (infra exit 143, not test failure); then LB13/LB18/LB14; rewrite LineBreak.swift in the spec's two-pass shape
+- **Next step:** M4 — fix the 5 remaining CM/ZWJ-after-SP failures (13620/13624/13824/19160/19165); attack 18.0/14.0/31.01 groups; shrink expected-failures.txt further (1425 lines); then M5/M6/M7
 
 ## M4 starting diagnostic (2026-12-08 refresh; LB_DIAG=1, first differing gap)
 
