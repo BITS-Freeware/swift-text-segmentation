@@ -133,13 +133,21 @@ public enum LineWrapper {
             return Line(text: sub, width: w)
         }
 
+        // Suffix sum of cluster widths: suffix[i] = total width of
+        // clusters i..<nClusters. Lets the greedy loop read the remaining
+        // width in O(1) instead of rescanning the whole run per line
+        // (which made wrapping quadratic).
+        var suffix = [Int](repeating: 0, count: nClusters + 1)
+        for i in stride(from: nClusters - 1, through: 0, by: -1) {
+            suffix[i] = suffix[i + 1] + clusterWidths[i]
+        }
+
         // Greedy wrap.
         var lines: [Line] = []
         var start = 0
         while start < nClusters {
             // Total width of the remaining run.
-            var remaining = 0
-            for ci in start..<nClusters { remaining += clusterWidths[ci] }
+            let remaining = suffix[start]
 
             if remaining <= options.maxWidth {
                 // Everything left fits on one line.
@@ -151,15 +159,21 @@ public enum LineWrapper {
             // last break opportunity at or before it.
             var sum = 0
             var end = start - 1
-            var lastBreak = -1
             for ci in start..<nClusters {
                 sum += clusterWidths[ci]
                 if sum <= options.maxWidth {
                     end = ci
-                    if breakAfter.contains(ci) { lastBreak = ci }
                 } else {
                     break
                 }
+            }
+
+            // Last break opportunity at or before `end` (walk backward).
+            var lastBreak = -1
+            var ci = end
+            while ci >= start {
+                if breakAfter.contains(ci) { lastBreak = ci; break }
+                ci -= 1
             }
 
             if lastBreak >= start {

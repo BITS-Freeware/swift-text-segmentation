@@ -19,4 +19,8 @@ swift build
 echo "== swift test =="
 swift test
 
+echo "== benchmark (quick) =="
+swift build --product TextSegmentationBenchmark
+swift run TextSegmentationBenchmark --quick
+
 echo "== check passed =="

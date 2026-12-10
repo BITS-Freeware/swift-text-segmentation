@@ -55,10 +55,41 @@ enum SentenceBreaker {
             utf16At[i + 1] = utf16At[i] + (cps[i] <= 0xFFFF ? 1 : 2)
         }
 
+        // Precompute, for each adj position, the index of the first excluded
+        // character (ParaSep | SATerm | Upper | Lower | OLetter) at or after
+        // it. SB8's forward walk becomes an O(1) lookup instead of a scan to
+        // the end of the array (which made segmentation quadratic).
+        let n = adj.count
+        var nextExcluded = [Int](repeating: -1, count: n + 1)
+        for i in stride(from: n - 1, through: 0, by: -1) {
+            let v = adj[i].1
+            if isParaSep(v) || isSATerm(v) || v == SB.upper || v == SB.lower || v == SB.oLetter {
+                nextExcluded[i] = i
+            } else {
+                nextExcluded[i] = nextExcluded[i + 1]
+            }
+        }
+
+        // Map each original index to its adj index (-1 if it is an ignore
+        // char), then lastAdjUpTo[i] = the adj index of the last non-ignore
+        // char at or before original index i. This replaces the per-gap scan
+        // of `adj` from the start (O(n) each, O(n^2) total) with an O(1)
+        // lookup.
+        var origToAdj = [Int](repeating: -1, count: cps.count)
+        for (j, (oi, _)) in adj.enumerated() { origToAdj[oi] = j }
+        var lastAdjUpTo = [Int](repeating: -1, count: cps.count)
+        var last = -1
+        for i in 0..<cps.count {
+            if origToAdj[i] >= 0 { last = origToAdj[i] }
+            lastAdjUpTo[i] = last
+        }
+
         var offsets: [Int] = []
         for i in 0..<cps.count - 1 {
             let gap = i + 1
-            if allowsBreakAdjusted(adj: adj, gap: gap, cps: cps) {
+            if allowsBreakAdjusted(adj: adj, gap: gap, cps: cps,
+                                   nextExcluded: nextExcluded,
+                                   leftIdxInAdj: lastAdjUpTo[i]) {
                 offsets.append(utf16At[gap])
             }
         }
@@ -67,7 +98,9 @@ enum SentenceBreaker {
 
     /// `gap` is an index into the original cps array (0 < gap < cps.count).
     /// `adj` is the adjusted (ignore-removed) sequence.
-    private static func allowsBreakAdjusted(adj: [(Int, UInt8)], gap: Int, cps: [UInt32]) -> Bool {
+    /// `leftIdxInAdj` is the adj index of the last non-ignore char at or
+    /// before original index `gap - 1` (precomputed by the caller).
+    private static func allowsBreakAdjusted(adj: [(Int, UInt8)], gap: Int, cps: [UInt32], nextExcluded: [Int], leftIdxInAdj: Int) -> Bool {
         let cOrig = gap // char index of the right side
         let c = SentenceBreak.value(cps[gap])
         let pIdx = gap - 1
@@ -90,13 +123,6 @@ enum SentenceBreaker {
         // SB5: no break before ignore (but SB4 handled ParaSep above).
         if isIgnore(c) { return false }
 
-        // Find position in `adj` corresponding to gap: number of adj elements with origIdx < gap.
-        // And char on left in adj: last adj element with origIdx < gap.
-        var leftIdxInAdj = -1
-        var leftOrigIdx = -1
-        for (j, (oi, _)) in adj.enumerated() {
-            if oi < gap { leftIdxInAdj = j; leftOrigIdx = oi } else { break }
-        }
         // In the adjusted sequence, the "gap" is at the position after leftIdxInAdj (adj has no entries for ignore chars).
         let left = leftIdxInAdj >= 0 ? adj[leftIdxInAdj].1 : SB.other // default
 
@@ -130,18 +156,10 @@ enum SentenceBreaker {
                     }
                 }
                 if valid {
-                    // walk forward from gap: skip non-excluded chars; fire if first excluded char is Lower
-                    var idx = leftIdxInAdj + 1
-                    var fired = false
-                    while idx < adj.count {
-                        let v = adj[idx].1
-                        if isParaSep(v) || isSATerm(v) || v == SB.upper || v == SB.lower || v == SB.oLetter {
-                            if v == SB.lower { fired = true }
-                            break
-                        }
-                        idx += 1
-                    }
-                    if fired { return false }
+                    // Walk forward from gap: skip non-excluded chars; fire if
+                    // the first excluded char is Lower. O(1) via nextExcluded.
+                    let idx = nextExcluded[leftIdxInAdj + 1]
+                    if idx >= 0 && adj[idx].1 == SB.lower { return false }
                 }
             }
         }
