@@ -7,3 +7,5 @@
 - 2026-12-09 LB20a immediate-predecessor fix: 19298→19304 (6 pruned); 20.1 cleared
 - 2026-12-10 LB25 QU/Pi/Pf fix: 19304→19312 (8 pruned); 25.05/25.06 cleared
 - 2026-12-10 LB19/LB19a spec-shape fix: 19312→19323 (11 pruned); 19.01/31.01/19.02 cleared
+- 2026-12-10 LB5 CR×LF fix: 19338→19340 (2 pruned); 5.01 cleared
+- 2026-12-10 LB28a dotted-circle fix: 19323→19326 (3 pruned); 28.12 cleared

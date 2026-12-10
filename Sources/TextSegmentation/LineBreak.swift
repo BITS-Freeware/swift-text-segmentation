@@ -205,16 +205,18 @@ enum LineBreaker {
         // LB9: no break inside a combining sequence (base + CM/ZWJ run inherit base class).
         // Exception (LB10): a CM/ZWJ run whose base is SP/ZW/BK/CR/LF/NL or is at line start
         // resolves to AL and may break.
-        var runStart = i
-        while runStart > 0 && (baseClass(cps[runStart - 1]) == LB.cm || baseClass(cps[runStart - 1]) == LB.zwj) { runStart -= 1 }
-        let isLeadingRun = runStart == 0 && (baseClass(cps[0]) == LB.cm || baseClass(cps[0]) == LB.zwj)
-        let baseRaw = isLeadingRun ? LB.xx : baseClass(cps[runStart])
-        let specialBase = hardBreak.contains(baseRaw) || baseRaw == LB.sp || baseRaw == LB.zw
-        if !isLeadingRun && !specialBase {
-            var runEnd = runStart + 1
-            while runEnd < cps.count && (baseClass(cps[runEnd]) == LB.cm || baseClass(cps[runEnd]) == LB.zwj) { runEnd += 1 }
-            if i >= runStart && j < runEnd {
-                return false
+        // The CM/ZWJ must be on the right side (j): the break is between the base and its mark.
+        // If the CM is on the left side (i), the break is after the combining sequence.
+        if baseClass(cps[j]) == LB.cm || baseClass(cps[j]) == LB.zwj {
+            var b = j
+            while b >= 0 && (baseClass(cps[b]) == LB.cm || baseClass(cps[b]) == LB.zwj) { b -= 1 }
+            if b < 0 {
+                // entirely leading CM/ZWJ run → line start → AL, may break
+            } else {
+                let baseRaw = baseClass(cps[b])
+                if !(hardBreak.contains(baseRaw) || baseRaw == LB.sp || baseRaw == LB.zw) {
+                    return false
+                }
             }
         }
 
@@ -386,6 +388,8 @@ enum LineBreaker {
         let wIsClCp = (w == LB.cl || w == LB.cp) && runHasNuBefore(i)
         if wIsClCp && (v == LB.po || v == LB.pr) { return false }
         if wIsNuOrLed && (v == LB.po || v == LB.pr) { return false }
+        // LB25: NU (SY|IS)* × NU
+        if wIsNuOrLed && v == LB.nu { return false }
         // LB26: JL × (JL|JV|H2|H3); (JV|H2) × (JV|JT); (JT|H3) × JT
         let wJL = eff[i] == LB.jl_, wJV = eff[i] == LB.jv_, wH2 = eff[i] == LB.h2
         let wH3 = eff[i] == LB.h3, wJT = eff[i] == LB.jt
@@ -422,8 +426,13 @@ enum LineBreaker {
         if w == LB.ap_ && rightAKAS() { return false }
         // (AK|◌|AS) × (VF|VI)
         if leftAKAS(i) && (v == LB.vf || v == LB.vi) { return false }
-        // (AK|◌|AS) VI × (AK|◌)
-        if w == LB.vi && i >= 1 && leftAKAS(i - 1) && (v == LB.ak || isDotted) { return false }
+        // (AK|◌|AS) VI CM* × (AK|◌)  (9.1 restatement: CM* inserted)
+        if v == LB.ak || isDotted {
+            // Walk back from i past CM* to find the VI
+            var p = i
+            while p >= 0 && baseClass(cps[p]) == LB.cm { p -= 1 }
+            if p >= 0 && baseClass(cps[p]) == LB.vi && leftAKAS(p - 1) { return false }
+        }
         // (AK|◌|AS) × (AK|◌|AS) VF
         if leftAKAS(i) && rightAKAS() && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.vf { return false }
         // LB29: IS × AL
@@ -432,11 +441,17 @@ enum LineBreaker {
         if ((eff[i] == LB.al) || w == LB.hl && eff[i] != LB.al || w == LB.nu) && !isEastAsianChar(cps[j]) && v == LB.op { return false }
         if !isEastAsianChar(cps[i]) && w == LB.cp && ((eff[j] == LB.al) || v == LB.hl || v == LB.nu) { return false }
         // LB30a: sot (RI RI)* RI × RI ; [^RI] (RI RI)* RI × RI
+        // Count actual RI characters, walking back past CM/ZWJ (which inherit RI via LB9).
         if w == LB.ri && v == LB.ri {
-            // count RI's immediately preceding position i
             var riCount = 0
             var k2 = i
-            while k2 >= 0 && LineBreak.value(cps[k2]) == LB.ri { riCount += 1; k2 -= 1 }
+            while k2 >= 0 {
+                let raw = baseClass(cps[k2])
+                if raw == LB.ri { riCount += 1 }
+                else if raw == LB.cm || raw == LB.zwj { k2 -= 1; continue }
+                else { break }
+                k2 -= 1
+            }
             if riCount % 2 == 1 { return false }
         }
         // LB30b: EB × EM ; [Extended_Pictographic & Cn] × EM

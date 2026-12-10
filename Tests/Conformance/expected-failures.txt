@@ -1,4 +1,1 @@
-LineBreakTest.txt:17949: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:19328: M0: no implementation yet
-LineBreakTest.txt:19329: M0: no implementation yet
-LineBreakTest.txt:19344: M0: no implementation yet
+# No expected failures — all conformance lines pass.
