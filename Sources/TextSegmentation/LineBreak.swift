@@ -292,8 +292,18 @@ enum LineBreaker {
         // LB20: break before and after unresolved CB
         if v == LB.cb || w == LB.cb { return true }
         // LB20a: no break after (sot|BK|CR|LF|NL|SP|ZW|CB|GL) (HY|HH) × (AL|HL)
+        // A CM/ZWJ that inherited HY/HH from a preceding hyphen counts as the hyphen.
         if (w == LB.hy || w == LB.hh) && (v == LB.al || v == LB.hl) {
-            var k = i - 1
+            var k = i
+            // if w is a CM/ZWJ that inherited HY/HH, step back to the actual hyphen
+            if baseClass(cps[i]) == LB.cm || baseClass(cps[i]) == LB.zwj {
+                while k > 0 && (baseClass(cps[k - 1]) == LB.cm || baseClass(cps[k - 1]) == LB.zwj) { k -= 1 }
+                if k > 0 && (baseClass(cps[k - 1]) == LB.hy || baseClass(cps[k - 1]) == LB.hh) {
+                    k -= 1
+                }
+            }
+            // now k is the hyphen position; walk back over SP to find the significant prev
+            k -= 1
             while k >= 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
             if k < 0 {
                 return false // word-initial (sot) hyphen
