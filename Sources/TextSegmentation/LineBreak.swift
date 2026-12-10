@@ -294,9 +294,10 @@ enum LineBreaker {
         }
         // LB18: break after SP
         if w == LB.sp { return true }
-        // LB19: no break after Pi-ish (QU) and before Pf-ish — handled isPi/isPf closures
-        if w == LB.qu && !isPi(cps[i]) { return false }  // no break before QU-Pi
-        if v == LB.qu && !isPf(cps[j]) { return false }  // no break after QU-Pf
+        // LB19: no break before QU that is not Pi; no break after QU that is not Pf
+        // (applies to unresolved QU marks only — see docs/decisions/0004)
+        if w == LB.qu && !isPi(cps[i]) { return false }  // [QU - Pf] ×
+        if v == LB.qu && !isPf(cps[j]) { return false }  // × [QU - Pi]
         // LB20: break before and after unresolved CB
         if v == LB.cb || w == LB.cb { return true }
         // LB20a: no break after (sot|BK|CR|LF|NL|SP|ZW|CB|GL) (HY|HH) × (AL|HL)
@@ -367,7 +368,7 @@ enum LineBreaker {
             }
             return sawNu
         }
-        let wIsNuOrLed = (wRaw == LB.nu || wRaw == LB.sy || wRaw == LB.is_) && runHasNuBefore(i)
+        let wIsNuOrLed = (w == LB.nu) || ((w == LB.sy || w == LB.is_) && runHasNuBefore(i))
         let wIsClCp = (wRaw == LB.cl || wRaw == LB.cp) && runHasNuBefore(i)
         if wIsClCp && (vRaw2 == LB.po || vRaw2 == LB.pr) { return false }
         if wIsNuOrLed && (vRaw2 == LB.po || vRaw2 == LB.pr) { return false }
