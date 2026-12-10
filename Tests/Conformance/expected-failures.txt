@@ -21,15 +21,6 @@ LineBreakTest.txt:13169: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:13445: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:16855: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:16857: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:17196: M0: no implementation yet
-LineBreakTest.txt:17200: M0: no implementation yet
-LineBreakTest.txt:17204: M4: LB rules not yet implemented - ZW SP CP case
-LineBreakTest.txt:17220: M0: no implementation yet
-LineBreakTest.txt:17224: M0: no implementation yet
-LineBreakTest.txt:17276: M4: LB rules not yet implemented - ZW SP IS case
-LineBreakTest.txt:17340: M4: in progress
-LineBreakTest.txt:17364: M0: no implementation yet
-LineBreakTest.txt:17376: M0: no implementation yet
 LineBreakTest.txt:17949: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:19071: M0: no implementation yet
 LineBreakTest.txt:19106: M4: in progress - line-break rules not yet implemented

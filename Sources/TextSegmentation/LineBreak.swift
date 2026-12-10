@@ -231,8 +231,16 @@ enum LineBreaker {
         if baseClass(cps[i]) == LB.zwj { return false }
         // LB7
         if v == LB.sp || v == LB.zw { return false }
-        // LB8
-        if w == LB.zw { return true }
+        // LB8: break before any character following a zero-width space,
+        // even if one or more spaces intervene.  ZW SP* ÷
+        // The break is at the gap after the spaces, before the following char.
+        if v != LB.sp && v != LB.zw {
+            var k = j - 1
+            while k >= 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
+            if k >= 0 && LineBreak.value(cps[k]) == LB.zw {
+                return true
+            }
+        }
         // LB11
         if w == LB.wj || v == LB.wj { return false }
         // LB12: no break after GL
