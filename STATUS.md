@@ -1,17 +1,17 @@
 # Status
 
-- **Current milestone:** M8 (close the gaps, 0.2.0). M0 to M7 are done and v0.1.0 is tagged, but a review found gaps; the move to BITS-Freeware waits for M8.
-- **Last done:** M8 docs — CHANGELOG 0.2.0 entry, README rewritten for the new API with every example verified by READMEExamplesTests (149 tests green); release-build PERF.md numbers + --scaling in check.sh.
-- **Last done (prior):** M8 — word-like segments helper; line-break kinds + mandatory-break wrapper; per-rule tests; O(n²) fixes.
-- **Next step:** run check.sh, push, confirm CI green on both platforms, then tag v0.2.0.
+- **Current milestone:** M8 done. All milestones complete; v0.2.0 tagged. The move to BITS-Freeware is listed under Needs the Maintainer.
+- **Last done:** M8 — API (String.Index/UTF-8/UTF-16 over String, Substring, UTF-8 buffers, no copy; segment sequences), word-like helper + decision 0005, line-break kinds + mandatory-break wrapper, per-rule tests (GB/WB/SB/LB), internal tables, release PERF + scaling check, LineBreak split; CHANGELOG 0.2.0, README verified; tag v0.2.0 on bf095e4 (CI green macOS + Ubuntu).
+- **Next step:** none — the repository is complete pending the move to BITS-Freeware.
 - **Blocked on:** Nothing.
 
 ## Needs the Maintainer
 
-- Nothing until M8 is done; then the move to BITS-Freeware.
+- Move to BITS-Freeware (the repository is complete and tagged v0.2.0).
 
 ## Log
 
+- 2026-12-10 M8f: tag v0.2.0 pushed on bf095e4 (CI green macOS + Ubuntu); M8 done — all roadmap milestones complete
 - 2026-12-10 M8d: CHANGELOG 0.2.0 entry; README rewritten for the new API (indices, utf8/utf16 offsets, buffers, segments, word-like, break kinds, mandatory wrap) with every example verified by READMEExamplesTests; 149 tests green
 - 2026-12-10 M8e: release-build PERF.md numbers (10 MB + 1 MB/4 MB scaling ratios); --scaling wired into check.sh; fixed O(n²) in line-break kind lookup and the wrapper's mandatory scan (wrap 446 s → 1.3 s on 262 KB Debug)
 - 2026-12-10 M8c: word-like segments helper + decision 0005 (GeneralCategory table added, First/Last expanded); line-break kinds (mandatory after BK/CR/LF/NL/CRLF by LB4/LB5, allowed otherwise); wrapper ends a line at every mandatory break; per-rule tests GB1-999, WB1-999, SB1-998, LB1-31 + LB8a/15a-d/20a/21a/b/28a/30a/b; 144 tests green
