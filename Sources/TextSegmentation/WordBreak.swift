@@ -30,6 +30,28 @@ private enum WB {
 }
 
 enum WordBreaker {
+    /// True when any scalar in the segment is word-building: a Word_Break
+    /// value of AL, AHLetter, Numeric, Katakana, ExtendNumLet, or
+    /// Hebrew_Letter, or a General_Category of Lo/Ll/Lu/Lm (which covers
+    /// ideographs, which UAX #29 leaves as Word_Break=Other); see
+    /// docs/decisions/0005.
+    static func isWordLike<S: Sequence>(_ scalars: S) -> Bool where S.Element == Unicode.Scalar {
+        for scalar in scalars {
+            let v = scalar.value
+            switch WordBreak.value(v) {
+            case WB.aLetter, WB.numeric, WB.katakana, WB.extendNumLet, WB.hebrewLetter:
+                return true
+            default:
+                break
+            }
+            // Ideographs and other letters UAX #29 leaves as Other.
+            let gc = GeneralCategory.value(v)
+            if gc == GeneralCategory.lo || gc == GeneralCategory.ll || gc == GeneralCategory.lu || gc == GeneralCategory.lm {
+                return true
+            }
+        }
+        return false
+    }
     private static func significantValue(_ cps: [UInt32], from idx: Int) -> UInt8? {
         var j = idx
         while j >= 0 {

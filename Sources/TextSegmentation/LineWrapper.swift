@@ -74,8 +74,14 @@ public enum LineWrapper {
         let gOffsets = [0] + gInner + [total]
         let nClusters = gOffsets.count - 1
 
-        // Line-break opportunities (UTF-16 offsets), excluding 0 and end.
+        // Line-break opportunities (UTF-16 offsets), excluding 0 and end,
+        // with the kind of each: mandatory breaks (LB4/LB5) end a line
+        // whatever the width; allowed breaks are used only when the width
+        // runs out.
         let lInner = LineBreaker.internalBreaks(cps)
+        let mandatoryBreaks = Set(LineBreaker.breaks(in: text)
+            .filter { $0.kind == .mandatory }
+            .map { $0.utf16Offset })
 
         // Width per cluster. Walk code points in order; each belongs to
         // the cluster whose UTF-16 span contains its start offset.
@@ -94,8 +100,11 @@ public enum LineWrapper {
 
         // Candidate break points: the cluster index after which a line
         // may end. A break opportunity at UTF-16 offset `o` falls after
-        // the last cluster whose end is at or before `o`.
+        // the last cluster whose end is at or before `o`. Mandatory
+        // opportunities are recorded separately so the greedy loop can
+        // end a line at them whatever the width.
         var breakAfter: Set<Int> = [nClusters - 1]
+        var mandatoryAfter: Set<Int> = []
         for o in lInner {
             var lo = 0, hi = nClusters - 1
             while lo <= hi {
@@ -105,6 +114,9 @@ public enum LineWrapper {
             let ci = lo - 1
             if ci >= 0 && ci < nClusters {
                 breakAfter.insert(ci)
+                if mandatoryBreaks.contains(o) {
+                    mandatoryAfter.insert(ci)
+                }
             }
         }
 
@@ -127,7 +139,14 @@ public enum LineWrapper {
             while hi >= lo && isSpace(hi) { hi -= 1 }
             if hi < lo { return Line(text: "", width: 0) }
             let a = gOffsets[lo], b = gOffsets[hi + 1]
-            let sub = String(utf16CodeUnits: Array(utf16[a..<b]), count: b - a)
+            var sub = String(utf16CodeUnits: Array(utf16[a..<b]), count: b - a)
+            // A trailing hard break (BK/CR/LF/NL) is the line separator:
+            // it ends the line and is not part of the line's text.
+            while let last = sub.unicodeScalars.last,
+                  last.value == 0x000A || last.value == 0x000D
+                    || last.value == 0x0085 || last.value == 0x2028 || last.value == 0x2029 {
+                sub.unicodeScalars.removeLast()
+            }
             var w = 0
             for ci in lo...hi { w += clusterWidths[ci] }
             return Line(text: sub, width: w)
@@ -146,6 +165,19 @@ public enum LineWrapper {
         var lines: [Line] = []
         var start = 0
         while start < nClusters {
+            // A mandatory break (LB4/LB5) ends the line whatever the
+            // width: take the first one at or after the current cluster.
+            var mandatory = -1
+            for ci in start..<nClusters where mandatoryAfter.contains(ci) {
+                mandatory = ci
+                break
+            }
+            if mandatory >= start {
+                lines.append(makeLine(start, mandatory))
+                start = mandatory + 1
+                continue
+            }
+
             // Total width of the remaining run.
             let remaining = suffix[start]
 

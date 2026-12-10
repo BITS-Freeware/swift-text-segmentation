@@ -61,9 +61,21 @@ struct TableSpec {
     let name: String          // Swift enum name
     let source: String        // vendored data file
     let missingValue: String  // value for code points not listed
+    /// When true, "<…, First>" and "<…, Last>" name entries in the data
+    /// file (UnicodeData.txt style) expand into one range covering the
+    /// First through the Last code point.
+    let expandsFirstLast: Bool
     /// Returns the property value for a data line, or nil if the line
     /// belongs to a different property section.
     let extract: (String) -> String?
+
+    init(name: String, source: String, missingValue: String, expandsFirstLast: Bool = false, extract: @escaping (String) -> String?) {
+        self.name = name
+        self.source = source
+        self.missingValue = missingValue
+        self.expandsFirstLast = expandsFirstLast
+        self.extract = extract
+    }
 }
 
 let specs: [TableSpec] = [
@@ -106,12 +118,26 @@ let specs: [TableSpec] = [
         let f = fields($0)
         return f.count >= 3 && f[1] == "InCB" ? f[2] : nil
     },
+    // The General_Category of each code point (UnicodeData.txt field 2;
+    // the format is codepoint;name;category;...), used by the word-like
+    // helper to recognise ideographs, which UAX #29 leaves as
+    // Word_Break=Other. UnicodeData.txt lists the CJK ideograph blocks
+    // as "<…, First>" / "<…, Last>" name pairs, so this spec expands
+    // them into one range per pair.
+    TableSpec(name: "GeneralCategory", source: "UnicodeData.txt", missingValue: "Cn", expandsFirstLast: true) {
+        let f = fields($0)
+        return f.count >= 3 ? f[2] : nil
+    },
 ]
 
 // MARK: - Generation
 
 func buildTable(_ spec: TableSpec) -> (values: [String], ranges: [CodeRange]) {
     var explicit: [CodeRange] = []
+    // For specs that expand "<…, First>" / "<…, Last>" pairs: the First
+    // code point is remembered, and the pair is emitted as one range when
+    // the Last line arrives.
+    var pendingFirst: (lo: UInt32, value: String)?
     for line in readLines(spec.source) {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
@@ -120,6 +146,23 @@ func buildTable(_ spec: TableSpec) -> (values: [String], ranges: [CodeRange]) {
             fatalError("bad data line in \(spec.source): \(line)")
         }
         guard let value = spec.extract(line) else { continue }
+        if spec.expandsFirstLast {
+            // UnicodeData.txt names the two ends of a block as
+            // "<…, First>" and "<…, Last>"; join them into one range.
+            if trimmed.contains("First>") {
+                pendingFirst = (lo, value)
+                continue
+            }
+            if trimmed.contains("Last>") {
+                if let first = pendingFirst, first.lo <= lo {
+                    explicit.append(CodeRange(lo: first.lo, hi: lo, value: value))
+                    pendingFirst = nil
+                    continue
+                }
+                pendingFirst = nil
+                continue
+            }
+        }
         explicit.append(CodeRange(lo: lo, hi: hi, value: value))
     }
 

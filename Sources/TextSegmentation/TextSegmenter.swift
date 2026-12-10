@@ -8,6 +8,28 @@ public enum BreakKind: String, CaseIterable, Sendable {
     case line
 }
 
+/// The kind of a line break (UAX #14).
+public enum LineBreakKind: String, CaseIterable, Sendable {
+    /// A mandatory break: the line ends here whatever the width (LB4 and
+    /// LB5 — after BK, CR, LF, NL, or CR LF).
+    case mandatory
+    /// An allowed break: the line may end here when the width runs out.
+    case allowed
+}
+
+/// One line break: where it is (UTF-16 offset) and what kind it is.
+public struct LineBreakOpportunity: Sendable, Equatable {
+    /// The UTF-16 offset of the break: the line ends before this offset.
+    public let utf16Offset: Int
+    /// Whether the break is mandatory or allowed.
+    public let kind: LineBreakKind
+
+    public init(utf16Offset: Int, kind: LineBreakKind) {
+        self.utf16Offset = utf16Offset
+        self.kind = kind
+    }
+}
+
 /// Boundary results for one segmenter run.
 ///
 /// Offsets are relative to the start of the text the segmenter ran over:
@@ -99,6 +121,36 @@ public enum TextSegmenter {
     /// of `kind`. Each element is a `Substring`; slicing does not copy.
     public static func segments(_ kind: BreakKind, in text: Substring) -> SegmentSequence {
         SegmentSequence(text: text, bounds: indices(kind, in: text))
+    }
+
+    /// A lazy sequence of the word-like segments of `text`: the
+    /// word-boundary segments that contain at least one word-building
+    /// character (a letter, a number, or an ideograph, by their
+    /// Word_Break values), skipping segments of spaces, punctuation,
+    /// emoji, and regional indicators (see
+    /// docs/decisions/0005). Each element is a `Substring`; slicing does
+    /// not copy.
+    public static func wordLikeSegments(in text: String) -> WordLikeSegmentSequence {
+        wordLikeSegments(in: text[text.startIndex..<text.endIndex])
+    }
+
+    /// A lazy sequence of the word-like segments of `text`; see
+    /// `wordLikeSegments(in: String)`.
+    public static func wordLikeSegments(in text: Substring) -> WordLikeSegmentSequence {
+        WordLikeSegmentSequence(text: text, bounds: indices(.word, in: text))
+    }
+
+    /// Every line break of `text` with its kind: mandatory (LB4/LB5 — the
+    /// line ends here whatever the width, after BK, CR, LF, NL, or CR LF)
+    /// or allowed. Offsets are UTF-16, relative to the start of `text`.
+    public static func lineBreaks(in text: String) -> [LineBreakOpportunity] {
+        LineBreaker.breaks(in: text)
+    }
+
+    /// The kind of the line break ending at `utf16Offset` (relative to
+    /// the start of `text`): mandatory or allowed.
+    public static func lineBreakKind(at utf16Offset: Int, in text: String) -> LineBreakKind {
+        LineBreaker.breakKind(at: utf16Offset, in: text)
     }
 
     // MARK: - Internal

@@ -206,6 +206,46 @@ enum LineBreaker {
         return offsets
     }
 
+    /// The kind of the line break at `utf16Offset`: mandatory (a hard
+    /// break: BK, CR, LF, NL, or CR LF) or allowed.
+    static func breakKind(at utf16Offset: Int, in text: String) -> LineBreakKind {
+        let cps = text.unicodeScalars.map { $0.value }
+        return isMandatory(atBreak: utf16Offset, cps: cps) ? .mandatory : .allowed
+    }
+
+    /// True when the line break whose end is at UTF-16 offset `u` is
+    /// mandatory (LB4/LB5: after BK, CR, LF, NL, or a CR LF pair). The
+    /// break follows the scalar that ends at `u`.
+    static func isMandatory(atBreak u: Int, cps: [UInt32]) -> Bool {
+        // Find the scalar immediately before the break: the last scalar
+        // whose end offset is `u`.
+        var off = 0
+        var prevIdx = -1
+        for (i, cp) in cps.enumerated() {
+            if off == u { break }
+            off += cp <= 0xFFFF ? 1 : 2
+            if off == u { prevIdx = i }
+        }
+        guard prevIdx >= 0 else { return false }
+        let cls = baseClass(cps[prevIdx])
+        if cls == LB.bk || cls == LB.cr || cls == LB.lf || cls == LB.nl { return true }
+        // CR LF is one mandatory break at the end of the LF; the CR's own
+        // end is not a break (LB5 keeps CR × LF together), so only the LF
+        // end counts, already covered by cls == LB.lf above.
+        return false
+    }
+
+    /// Every line break of `text` with its kind: mandatory (LB4/LB5) or
+    /// allowed. Offsets are UTF-16.
+    static func breaks(in text: String) -> [LineBreakOpportunity] {
+        let cps = text.unicodeScalars.map { $0.value }
+        guard !cps.isEmpty else { return [] }
+        let inner = internalBreaks(cps)
+        return inner.map {
+            LineBreakOpportunity(utf16Offset: $0, kind: isMandatory(atBreak: $0, cps: cps) ? .mandatory : .allowed)
+        }
+    }
+
     /// The LB rules that decide a break between cps[i] and cps[i+1]. Called by
     /// `internalBreaks`; implemented across the rule-group files.
     static func allowsBreak(after i: Int, before j: Int, cps: [UInt32], eff: [UInt8]) -> Bool {
