@@ -15,20 +15,9 @@ LineBreakTest.txt:16855: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:16857: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:17949: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:19071: M0: no implementation yet
-LineBreakTest.txt:19106: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:19123: M4: LB rules not yet implemented
 LineBreakTest.txt:19328: M0: no implementation yet
 LineBreakTest.txt:19329: M0: no implementation yet
 LineBreakTest.txt:19333: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:19334: M0: no implementation yet
-LineBreakTest.txt:19337: M0: no implementation yet
 LineBreakTest.txt:19343: M4: LB rules not yet implemented
 LineBreakTest.txt:19344: M0: no implementation yet
-LineBreakTest.txt:19347: M0: no implementation yet
-LineBreakTest.txt:19348: M0: no implementation yet
-LineBreakTest.txt:19349: M0: no implementation yet
-LineBreakTest.txt:19350: M0: no implementation yet
-LineBreakTest.txt:19352: M0: no implementation yet
-LineBreakTest.txt:19353: M0: no implementation yet
-LineBreakTest.txt:19363: M0: no implementation yet
-LineBreakTest.txt:19364: M0: no implementation yet

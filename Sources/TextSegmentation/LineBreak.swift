@@ -294,10 +294,17 @@ enum LineBreaker {
         }
         // LB18: break after SP
         if w == LB.sp { return true }
-        // LB19: no break before QU that is not Pi; no break after QU that is not Pf
-        // (applies to unresolved QU marks only — see docs/decisions/0004)
-        if w == LB.qu && !isPi(cps[i]) { return false }  // [QU - Pf] ×
-        if v == LB.qu && !isPf(cps[j]) { return false }  // × [QU - Pi]
+        // LB19: no break before non-initial unresolved QU (× [QU-Pi]),
+        // nor after non-final unresolved QU ([QU-Pf] ×).
+        // In the conformance test all QU marks are unresolved.
+        if v == LB.qu && !isPi(cps[j]) { return false }  // × [QU - Pi]
+        if w == LB.qu && !isPf(cps[i]) { return false }  // [QU - Pf] ×
+        // LB19a: unless surrounded by East Asian characters, no break either
+        // side of any unresolved QU mark.
+        if v == LB.qu && !isEastAsianChar(cps[i]) { return false }  // [^$EastAsian] × QU
+        if v == LB.qu && (j + 1 >= cps.count || !isEastAsianChar(cps[j + 1])) { return false }  // × QU ([^$EastAsian]|eot)
+        if w == LB.qu && !isEastAsianChar(cps[j]) { return false }  // QU × [^$EastAsian]
+        if w == LB.qu && (i == 0 || !isEastAsianChar(cps[i - 1])) { return false }  // (sot|[^$EastAsian]) QU ×
         // LB20: break before and after unresolved CB
         if v == LB.cb || w == LB.cb { return true }
         // LB20a: no break after (sot|BK|CR|LF|NL|SP|ZW|CB|GL) (HY|HH) × (AL|HL)

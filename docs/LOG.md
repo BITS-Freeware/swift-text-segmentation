@@ -1,0 +1,7 @@
+# Log
+
+- 2026-12-09 LB26 spec-shape + LB25 lookback fix: 19201→19253 (52 pruned); 31.01 43→4
+- 2026-12-09 LB20a word-initial hyphen fix: 19253→19271 (18 pruned); 20.1 42→24
+- 2026-12-09 LB20a CM-inherited hyphen fix: 19271→19289 (18 pruned); 20.1 24→6
+- 2026-12-09 LB8 break-after-spaces fix: 19289→19298 (9 pruned); 8.0 cleared
+- 2026-12-09 LB20a immediate-predecessor fix: 19298→19304 (6 pruned); 20.1 cleared
