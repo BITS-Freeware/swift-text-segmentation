@@ -1,13 +1,6 @@
 LineBreakTest.txt:2268: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:2270: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:5423: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:7925: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:9581: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:11789: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:12617: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:12893: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:13169: M4: in progress - line-break rules not yet implemented
-LineBreakTest.txt:13445: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:17949: M4: in progress - line-break rules not yet implemented
 LineBreakTest.txt:19071: M0: no implementation yet
 LineBreakTest.txt:19123: M4: LB rules not yet implemented

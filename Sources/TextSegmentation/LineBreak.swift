@@ -351,17 +351,16 @@ enum LineBreaker {
         if (w == LB.pr || w == LB.po) && ((eff[j] == LB.al) || v == LB.hl) { return false }
         if ((eff[i] == LB.al) || w == LB.hl) && (v == LB.pr || v == LB.po) { return false }
         // LB25 numeric rules
-        let wRaw = LineBreak.value(cps[i])
-        let vRaw2 = LineBreak.value(cps[j])
-        // NU (SY|IS)* CL/CP × PO/PR ; NU (SY|IS)* × PO/PR ; PO × OP NU ; PO × OP IS NU ; PO × NU ; PR × OP NU ; PR × OP IS NU ; PR × NU ; HY × NU ; IS × NU ; NU (SY|IS)* × NU
-        // Simplified: NU × NU ; HY × NU ; IS × NU ; PO × OP NU ; PO × NU ; PR × OP NU ; PR × NU
-        if wRaw == LB.nu && vRaw2 == LB.nu { return false }
-        if wRaw == LB.hy && vRaw2 == LB.nu { return false }
-        if wRaw == LB.is_ && vRaw2 == LB.nu { return false }
-        if wRaw == LB.po && vRaw2 == LB.op && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return false }
-        if wRaw == LB.po && vRaw2 == LB.nu { return false }
-        if wRaw == LB.pr && vRaw2 == LB.op && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return false }
-        if wRaw == LB.pr && vRaw2 == LB.nu { return false }
+        // The spec applies these to the resolved (effective) classes: a CM/ZWJ
+        // inherits its base char's class (LB9), so a combining mark after a NU
+        // counts as NU here.
+        if w == LB.nu && v == LB.nu { return false }
+        if w == LB.hy && v == LB.nu { return false }
+        if w == LB.is_ && v == LB.nu { return false }
+        if w == LB.po && v == LB.op && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return false }
+        if w == LB.po && v == LB.nu { return false }
+        if w == LB.pr && v == LB.op && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return false }
+        if w == LB.pr && v == LB.nu { return false }
         // LB25: NU (SY|IS)* CL × PO ; NU (SY|IS)* CP × PO ; NU (SY|IS)* CL × PR ; NU (SY|IS)* CP × PR ; NU (SY|IS)* × PO ; NU (SY|IS)* × PR
         // The lead character of the numeric run: a NU followed by only SY/IS, then the wp position
         func runHasNuBefore(_ pos: Int) -> Bool {
@@ -376,9 +375,9 @@ enum LineBreaker {
             return sawNu
         }
         let wIsNuOrLed = (w == LB.nu) || ((w == LB.sy || w == LB.is_) && runHasNuBefore(i))
-        let wIsClCp = (wRaw == LB.cl || wRaw == LB.cp) && runHasNuBefore(i)
-        if wIsClCp && (vRaw2 == LB.po || vRaw2 == LB.pr) { return false }
-        if wIsNuOrLed && (vRaw2 == LB.po || vRaw2 == LB.pr) { return false }
+        let wIsClCp = (w == LB.cl || w == LB.cp) && runHasNuBefore(i)
+        if wIsClCp && (v == LB.po || v == LB.pr) { return false }
+        if wIsNuOrLed && (v == LB.po || v == LB.pr) { return false }
         // LB26: JL × (JL|JV|H2|H3); (JV|H2) × (JV|JT); (JT|H3) × JT
         let wJL = eff[i] == LB.jl_, wJV = eff[i] == LB.jv_, wH2 = eff[i] == LB.h2
         let wH3 = eff[i] == LB.h3, wJT = eff[i] == LB.jt
