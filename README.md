@@ -10,8 +10,12 @@ Status: early development. See `ROADMAP.md` and `STATUS.md`. License: MIT.
 
 ## Usage
 
-All boundaries are reported as UTF-16 code-unit offsets into the input
-string, including offset 0. `internalOffsets` drops the leading 0.
+Boundaries are reported three ways: as `String.Index` values, as UTF-16
+code-unit offsets, and as UTF-8 byte offsets. All offset forms include
+offset 0 (the start of the text) and the end of the text; `internalOffsets`
+and `internalUTF8Offsets` drop those. The same boundaries are available
+over `String`, `Substring`, and raw UTF-8 buffers, read through an iterator
+so the text is never copied.
 
 ### Grapheme clusters
 
@@ -19,23 +23,37 @@ string, including offset 0. `internalOffsets` drops the leading 0.
 import TextSegmentation
 
 let text = "cafe\u{301}" // e + U+0301 combining acute
-let offsets = TextSegmenter.boundaries(.grapheme, in: text).utf16Offsets
+TextSegmenter.boundaries(.grapheme, in: text).utf16Offsets
 // [0, 1, 2, 3, 5] — the combining mark stays with the e
+TextSegmenter.boundaries(.grapheme, in: text).utf8Offsets
+// [0, 1, 2, 3, 6]
 ```
 
 ### Word boundaries
 
 ```swift
 let text = "Hello, world! This is a test."
-let offsets = TextSegmenter.boundaries(.word, in: text).utf16Offsets
+TextSegmenter.boundaries(.word, in: text).utf16Offsets
 // [0, 5, 6, 7, 12, 13, 14, 18, 19, 21, 22, 23, 24, 28, 29]
+```
+
+### Word-like segments
+
+`wordLikeSegments` yields only the word-boundary segments that contain a
+letter, a number, or an ideograph, skipping runs of spaces, punctuation,
+emoji, and regional indicators (see `docs/decisions/0005`).
+
+```swift
+let text = "Hello, world! This is a test."
+Array(TextSegmenter.wordLikeSegments(in: text))
+// ["Hello", "world", "This", "is", "a", "test"]
 ```
 
 ### Sentence boundaries
 
 ```swift
 let text = "First sentence. Second one! Third."
-let offsets = TextSegmenter.boundaries(.sentence, in: text).utf16Offsets
+TextSegmenter.boundaries(.sentence, in: text).utf16Offsets
 // [0, 16, 28, 34]
 ```
 
@@ -43,19 +61,51 @@ let offsets = TextSegmenter.boundaries(.sentence, in: text).utf16Offsets
 
 ```swift
 let text = "hello world"
-let offsets = TextSegmenter.boundaries(.line, in: text).utf16Offsets
+TextSegmenter.boundaries(.line, in: text).utf16Offsets
 // [0, 6, 11] — a break before the space and at the start of the next word
+```
+
+Each line break also reports its kind: mandatory (LB4/LB5 — after BK, CR,
+LF, NL, or CR LF, the line ends here whatever the width) or allowed.
+
+```swift
+TextSegmenter.lineBreaks(in: "a\nb c")
+// [LineBreak(utf16Offset: 2, kind: .mandatory),
+//  LineBreak(utf16Offset: 4, kind: .allowed)]
 ```
 
 ### Line wrapping
 
 `LineWrapper` wraps at line-break opportunities, measuring in terminal
-columns (the default) or in grapheme clusters.
+columns (the default) or in grapheme clusters. A mandatory break ends the
+line whatever the width.
 
 ```swift
 let options = LineWrapper.Options(maxWidth: 10)
 let lines = LineWrapper.wrap("The quick brown fox", options: options)
 // ["The quick", "brown fox"]
+
+LineWrapper.wrap("a\nb", options: LineWrapper.Options(maxWidth: 80))
+// ["a", "b"] — the newline ends the line
+```
+
+### Segments
+
+`segments` is a lazy sequence of the `Substring`s between consecutive
+boundaries, for graphemes, words, sentences, or lines. Slicing does not
+copy.
+
+```swift
+Array(TextSegmenter.segments(.grapheme, in: "cafe\u{301}"))
+// ["c", "a", "f", "é"]
+```
+
+### String.Index and raw UTF-8 buffers
+
+```swift
+TextSegmenter.indices(.grapheme, in: "cafe\u{301}").count // 5
+let bytes = Array("cafe\u{301}".utf8)
+TextSegmenter.boundaries(.grapheme, in: bytes).utf16Offsets // [0, 1, 2, 3, 5]
 ```
 
 ### Display width
