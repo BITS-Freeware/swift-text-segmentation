@@ -292,17 +292,15 @@ enum LineBreaker {
         // LB20: break before and after unresolved CB
         if v == LB.cb || w == LB.cb { return true }
         // LB20a: no break after (sot|BK|CR|LF|NL|SP|ZW|CB|GL) (HY|HH) × (AL|HL)
-        if w == LB.hy || w == LB.hh {
-            var k = i
-            while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
-            // check significant prev
-            if k >= 0 {
-                let cls = LineBreak.value(cps[k])
-                if cls == LB.cb || cls == LB.gl { return false }
-                if cls == LB.sp || cls == LB.zw { return false }
-                // SP skipped already means w is the first non-sp
-                if cls == LB.bk || cls == LB.cr || cls == LB.lf || cls == LB.nl { return false }
-            } else if i == 0 {
+        if (w == LB.hy || w == LB.hh) && (v == LB.al || v == LB.hl) {
+            var k = i - 1
+            while k >= 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
+            if k < 0 {
+                return false // word-initial (sot) hyphen
+            }
+            let cls = LineBreak.value(cps[k])
+            if cls == LB.cb || cls == LB.gl || cls == LB.sp || cls == LB.zw
+                || cls == LB.bk || cls == LB.cr || cls == LB.lf || cls == LB.nl {
                 return false
             }
         }
