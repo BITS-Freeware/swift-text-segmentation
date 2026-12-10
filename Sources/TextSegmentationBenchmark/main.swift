@@ -104,9 +104,19 @@ func report(_ label: String, bytes: Int, seconds: Double) {
 func main() {
     let args = CommandLine.arguments
     let quick = args.contains("--quick")
-    let targetBytes = quick ? 256 * 1024 : 10 * 1024 * 1024
+    let scaling = args.contains("--scaling")
     let seed: UInt64 = 0x5EED
 
+    if scaling {
+        // Scaling check: run every API on 1 MB and 4 MB of the seeded
+        // text; the larger run must not take more than 8 times as long
+        // (linear algorithms scale 4x; a regression to quadratic shows up
+        // as ~16x). Wired into scripts/check.sh.
+        runScaling(seed: seed)
+        return
+    }
+
+    let targetBytes = quick ? 256 * 1024 : 10 * 1024 * 1024
     let text = makeMixedScript(targetBytes: targetBytes, seed: seed)
     let bytes = text.utf8.count
     print("mixed-script input: \(bytes) bytes (\(bytes / 1024 / 1024) MB), seed \(seed)")
@@ -128,6 +138,43 @@ func main() {
 
     t = measure { _ = LineWrapper.wrap(text, options: .init(maxWidth: 80)) }
     report("wrap", bytes: bytes, seconds: t)
+}
+
+/// Runs every API on 1 MB and 4 MB of seeded text and fails (exit 1) when
+/// the 4 MB run takes more than 8 times the 1 MB run.
+func runScaling(seed: UInt64) {
+    let small = makeMixedScript(targetBytes: 1 * 1024 * 1024, seed: seed)
+    let large = makeMixedScript(targetBytes: 4 * 1024 * 1024, seed: seed)
+    let smallBytes = small.utf8.count
+    let largeBytes = large.utf8.count
+    print("scaling: \(smallBytes) bytes vs \(largeBytes) bytes, seed \(seed)")
+
+    // Warm-up so the timed runs are steady-state.
+    _ = TextSegmenter.boundaries(.grapheme, in: String(small.prefix(1024)))
+
+    let apis: [(String, (String) -> Void)] = [
+        ("grapheme", { _ = TextSegmenter.boundaries(.grapheme, in: $0) }),
+        ("word", { _ = TextSegmenter.boundaries(.word, in: $0) }),
+        ("sentence", { _ = TextSegmenter.boundaries(.sentence, in: $0) }),
+        ("line", { _ = TextSegmenter.boundaries(.line, in: $0) }),
+        ("wrap", { _ = LineWrapper.wrap($0, options: .init(maxWidth: 80)) }),
+    ]
+
+    var failed = false
+    for (name, run) in apis {
+        let ts = measure { run(small) }
+        let tl = measure { run(large) }
+        let ratio = ts > 0 ? tl / ts : 0
+        let ok = ratio <= 8
+        if !ok { failed = true }
+        print(String(format: "%-10@ %8.4f s  %8.4f s  ratio %6.2f  %@",
+                      name as NSString, ts, tl, ratio, ok ? "ok" : "TOO SLOW"))
+    }
+    if failed {
+        print("SCALING FAILURE: a run took more than 8x the time of the smaller run")
+        exit(1)
+    }
+    print("scaling ok")
 }
 
 main()

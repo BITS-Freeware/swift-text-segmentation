@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M8 (close the gaps, 0.2.0). M0 to M7 are done and v0.1.0 is tagged, but a review found gaps; the move to BITS-Freeware waits for M8.
-- **Last done:** M8 API — boundaries as String.Index, UTF-16, and UTF-8 offsets over String, Substring, and raw UTF-8 buffers without copying; lazy SegmentSequence; agreement tests on 10,000 seeded strings × 4 kinds and every conformance line; 31 tests green.
-- **Last done (prior):** LineBreak.swift split into shared core + 8 rule-group files; generated tables internal string literals (M8a, 296737e).
-- **Next step:** M8 word-like segments helper with its decision, then line-break kinds and the mandatory-break wrapper.
+- **Last done:** M8 — word-like segments helper (decision 0005, GeneralCategory table); line-break kinds (mandatory/allowed) + wrapper ends line at mandatory breaks; per-rule tests for GB1-999, WB1-999, SB1-998, LB1-31 + subrules (144 tests green).
+- **Last done (prior):** M8 API — String.Index/UTF-8/UTF-16 boundaries over String, Substring, UTF-8 buffers; SegmentSequence; agreement tests.
+- **Next step:** M8 performance — release-build numbers in docs/PERF.md + 1 MB/4 MB scaling test in check.sh quick mode; then CHANGELOG/README/tag v0.2.0.
 - **Blocked on:** Nothing.
 
 ## Needs the Maintainer
@@ -12,6 +12,7 @@
 
 ## Log
 
+- 2026-12-10 M8c: word-like segments helper + decision 0005 (GeneralCategory table added, First/Last expanded); line-break kinds (mandatory after BK/CR/LF/NL/CRLF by LB4/LB5, allowed otherwise); wrapper ends a line at every mandatory break; per-rule tests GB1-999, WB1-999, SB1-998, LB1-31 + LB8a/15a-d/20a/21a/b/28a/30a/b; 144 tests green
 - 2026-12-10 M8b: new public API — String.Index / UTF-16 / UTF-8 boundary offsets over String, Substring, and raw UTF-8 buffers (read through an iterator, no copy); lazy SegmentSequence for graphemes/words/sentences/lines; APIAgreementTests (10,000 seeded strings × 4 kinds + every conformance line); 31 tests green
 - 2026-12-10 M8a: LineBreak.swift (468 lines) split into LineBreak.swift + LineBreakRules{1to8,11to14,15to17,18to19,20to21,22to25,26to28,29to31}.swift, every file <300 lines; generated tables no longer public and emitted as string literals decoded at first use (compiler-memory guard for Linux); conformance unchanged; 29 tests green
 - 2026-12-10 M7: README API guide (grapheme/word/sentence/line/wrap/width) with examples verified by READMEExamplesTests; CHANGELOG.md; tag v0.1.0 on c956873 (CI green macOS + Ubuntu); all milestones done

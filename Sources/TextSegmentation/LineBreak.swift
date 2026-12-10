@@ -235,14 +235,28 @@ enum LineBreaker {
         return false
     }
 
-    /// Every line break of `text` with its kind: mandatory (LB4/LB5) or
-    /// allowed. Offsets are UTF-16.
+    /// The mandatory line breaks (UTF-16 offsets) of `text`, computed in
+    /// one pass with a prefix map from offset to the class of the scalar
+    /// before it, so asking for every break's kind is O(n) instead of
+    /// O(n²).
     static func breaks(in text: String) -> [LineBreakOpportunity] {
         let cps = text.unicodeScalars.map { $0.value }
         guard !cps.isEmpty else { return [] }
         let inner = internalBreaks(cps)
+        guard !inner.isEmpty else { return [] }
+        // Prefix map: for each scalar index, the UTF-16 offset just after
+        // it; and the class of each scalar.
+        var offToPrevClass: [Int: UInt8] = [:]
+        offToPrevClass.reserveCapacity(cps.count)
+        var off = 0
+        for cp in cps {
+            off += cp <= 0xFFFF ? 1 : 2
+            offToPrevClass[off] = baseClass(cp)
+        }
         return inner.map {
-            LineBreakOpportunity(utf16Offset: $0, kind: isMandatory(atBreak: $0, cps: cps) ? .mandatory : .allowed)
+            let cls = offToPrevClass[$0]
+            let mandatory = cls == LB.bk || cls == LB.cr || cls == LB.lf || cls == LB.nl
+            return LineBreakOpportunity(utf16Offset: $0, kind: mandatory ? .mandatory : .allowed)
         }
     }
 

@@ -101,10 +101,11 @@ public enum LineWrapper {
         // Candidate break points: the cluster index after which a line
         // may end. A break opportunity at UTF-16 offset `o` falls after
         // the last cluster whose end is at or before `o`. Mandatory
-        // opportunities are recorded separately so the greedy loop can
-        // end a line at them whatever the width.
+        // opportunities are recorded separately (ascending cluster
+        // indices) so the greedy loop can end a line at the next one in
+        // O(log n) whatever the width.
         var breakAfter: Set<Int> = [nClusters - 1]
-        var mandatoryAfter: Set<Int> = []
+        var mandatoryClusters: [Int] = []
         for o in lInner {
             var lo = 0, hi = nClusters - 1
             while lo <= hi {
@@ -115,9 +116,17 @@ public enum LineWrapper {
             if ci >= 0 && ci < nClusters {
                 breakAfter.insert(ci)
                 if mandatoryBreaks.contains(o) {
-                    mandatoryAfter.insert(ci)
+                    mandatoryClusters.append(ci)
                 }
             }
+        }
+        // lInner is ascending, so mandatoryClusters is too; de-duplicate.
+        var uniqueMandatory: [Int] = []
+        uniqueMandatory.reserveCapacity(mandatoryClusters.count)
+        var lastCI = -1
+        for ci in mandatoryClusters where ci != lastCI {
+            uniqueMandatory.append(ci)
+            lastCI = ci
         }
 
         func makeLine(_ from: Int, _ to: Int) -> Line {
@@ -164,15 +173,24 @@ public enum LineWrapper {
         // Greedy wrap.
         var lines: [Line] = []
         var start = 0
+        var mIdx = 0  // index into uniqueMandatory of the next candidate
         while start < nClusters {
             // A mandatory break (LB4/LB5) ends the line whatever the
             // width: take the first one at or after the current cluster.
+            // Binary search keeps this O(log n) per line.
+            var loM = mIdx, hiM = uniqueMandatory.count - 1
             var mandatory = -1
-            for ci in start..<nClusters where mandatoryAfter.contains(ci) {
-                mandatory = ci
-                break
+            while loM <= hiM {
+                let mid = (loM + hiM) / 2
+                if uniqueMandatory[mid] < start {
+                    loM = mid + 1
+                } else {
+                    mandatory = uniqueMandatory[mid]
+                    hiM = mid - 1
+                }
             }
             if mandatory >= start {
+                mIdx = loM
                 lines.append(makeLine(start, mandatory))
                 start = mandatory + 1
                 continue

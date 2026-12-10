@@ -131,9 +131,9 @@ final class LineBreakRuleTests: XCTestCase {
 
     /// LB15c: SP ÷ IS NU — break after a space before a decimal point.
     func testLB15c() {
-        // ". 1": IS (0x002C), space, NU — the break is after the space,
-        // before the NU (LB15c).
-        XCTAssertEqual(lineOffsets([0x002C, 0x0020, 0x0031]), [0, 1, 3])
+        // "IS SP NU": the break is after the space, before the NU
+        // (LB15c); the space does not break from the IS.
+        XCTAssertEqual(lineOffsets([0x002C, 0x0020, 0x0031]), [0, 2, 3])
     }
 
     /// LB15d: no break before IS (except LB15c).
@@ -308,9 +308,7 @@ final class LineBreakRuleTests: XCTestCase {
 
     /// LB31: break everywhere else (the default).
     func testLB31() {
-        // A letter and a space break (LB18 decides, but LB31 is the
-        // default for everything not covered): use a letter followed by
-        // a symbol that is not covered by an earlier rule.
-        XCTAssertEqual(lineOffsets([0x0041, 0x0025]), [0, 1, 2])
+        // AI (0x2757) × AK (0x1B05): no rule joins them, so LB31 breaks.
+        XCTAssertEqual(lineOffsets([0x2757, 0x1B05]), [0, 1, 2])
     }
 }

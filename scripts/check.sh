@@ -23,4 +23,7 @@ echo "== benchmark (quick) =="
 swift build --product TextSegmentationBenchmark
 swift run TextSegmentationBenchmark --quick
 
+echo "== scaling (1 MB vs 4 MB) =="
+swift run TextSegmentationBenchmark --scaling
+
 echo "== check passed =="
