@@ -1,13 +1,13 @@
 # Status
 
-- **Current milestone:** M7 (documentation and 0.1.0) — DONE
+- **Current milestone:** M8 (close the gaps, 0.2.0). M0 to M7 are done and v0.1.0 is tagged, but a review found gaps; the move to BITS-Freeware waits for M8.
 - **Last done:** M7 — README API guide with examples verified by READMEExamplesTests, CHANGELOG.md, tag v0.1.0 on c956873 (CI green on macOS and Ubuntu)
 - **Last done (prior):** M6 — benchmark executable + quick mode in check.sh; two O(n²) fixes; docs/PERF.md
-- **Next step:** all milestones done. Move to BITS-Freeware (Needs the Maintainer).
+- **Next step:** M8, as `ROADMAP.md` lists it, starting with the API from Fixed choices.
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware (the repository moves there when done).
+- Nothing until M8 is done; then the move to BITS-Freeware.
 
 ## M4 diagnostic (final; all clear)
 
