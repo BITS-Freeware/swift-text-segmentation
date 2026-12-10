@@ -5,3 +5,4 @@
 - 2026-12-09 LB20a CM-inherited hyphen fix: 19271→19289 (18 pruned); 20.1 24→6
 - 2026-12-09 LB8 break-after-spaces fix: 19289→19298 (9 pruned); 8.0 cleared
 - 2026-12-09 LB20a immediate-predecessor fix: 19298→19304 (6 pruned); 20.1 cleared
+- 2026-12-10 LB25 QU/Pi/Pf fix: 19304→19312 (8 pruned); 25.05/25.06 cleared
