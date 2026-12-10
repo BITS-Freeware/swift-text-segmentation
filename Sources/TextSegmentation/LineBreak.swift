@@ -310,9 +310,8 @@ enum LineBreaker {
                     k -= 1
                 }
             }
-            // now k is the hyphen position; walk back over SP to find the significant prev
+            // k is the hyphen position; check the immediate predecessor
             k -= 1
-            while k >= 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
             if k < 0 {
                 return false // word-initial (sot) hyphen
             }
