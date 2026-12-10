@@ -285,12 +285,17 @@ enum LineBreaker {
             while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
             if k >= 0 && (eff[k] == LB.cl || eff[k] == LB.cp) { return false }
         }
-        // LB17: B2 SP* × B2
-        if w == LB.b2 && v == LB.b2 { return false }
-        if w == LB.b2 {
+        // LB17: B2 SP* × B2 — no break within a pair of B2s, even with intervening spaces.
+        // A CM/ZWJ between them inherits the B2 class (LB9), so skip SP/CM/ZWJ and
+        // check the effective class of the base.
+        if v == LB.b2 {
             var k = i
-            while k > 0 && LineBreak.value(cps[k]) == LB.sp { k -= 1 }
-            if k < i && k >= 0 && LineBreak.value(cps[k]) == LB.b2 { return false }
+            while k > 0 {
+                let raw = LineBreak.value(cps[k])
+                if raw == LB.sp || raw == LB.cm || raw == LB.zwj { k -= 1; continue }
+                break
+            }
+            if k >= 0 && eff[k] == LB.b2 { return false }
         }
         // LB18: break after SP
         if w == LB.sp { return true }
