@@ -1,9 +1,13 @@
 # Status
 
-- **Current milestone:** M6 (performance benchmark) — in progress
-- **Last done:** M6 — benchmark executable + quick mode in check.sh; fixed two O(n²) hot spots (sentence SB8/left-adj scan, wrap remaining-width scan); docs/PERF.md written
-- **Last done (prior):** M5 — DisplayWidth + LineWrapper; 19 unit tests green
-- **Next step:** M6 — commit + push; then M7 (docs + v0.1.0)
+- **Current milestone:** M7 (documentation and 0.1.0) — DONE
+- **Last done:** M7 — README API guide with examples verified by READMEExamplesTests, CHANGELOG.md, tag v0.1.0 on c956873 (CI green on macOS and Ubuntu)
+- **Last done (prior):** M6 — benchmark executable + quick mode in check.sh; two O(n²) fixes; docs/PERF.md
+- **Next step:** all milestones done. Move to BITS-Freeware (Needs the Maintainer).
+
+## Needs the Maintainer
+
+- Move to BITS-Freeware (the repository moves there when done).
 
 ## M4 diagnostic (final; all clear)
 
@@ -14,6 +18,7 @@
 
 ## Log
 
+- 2026-12-10 M7: README API guide (grapheme/word/sentence/line/wrap/width) with examples verified by READMEExamplesTests; CHANGELOG.md; tag v0.1.0 on c956873 (CI green macOS + Ubuntu); all milestones done
 - 2026-12-10 M6: TextSegmentationBenchmark executable (grapheme/word/sentence/line/wrap, --quick 262 KB wired into check.sh); fixed O(n²) sentence (SB8 forward walk + left-adj scan → precomputed arrays) and O(n²) wrap (remaining-width rescan → suffix sum); all APIs linear; docs/PERF.md
 - 2026-12-10 M5: DisplayWidth (0/1/2 classes) + LineWrapper (greedy over line-break opportunities, columns or clusters, breakInsideWord); 19 tests green
 - 2026-12-10 LB25 `NU (SY|IS)* × NU` + LB28a `VI CM*` (9.1): 19345→19346 (2 pruned); 25.15 + 28.13 cleared; M4 done
