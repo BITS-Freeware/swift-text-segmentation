@@ -339,13 +339,31 @@ enum LineBreaker {
         if wRaw == LB.po && vRaw2 == LB.nu { return false }
         if wRaw == LB.pr && vRaw2 == LB.op && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return false }
         if wRaw == LB.pr && vRaw2 == LB.nu { return false }
-        if wRaw == LB.cl && vRaw2 == LB.po { return false }
-        if wRaw == LB.cl && vRaw2 == LB.pr { return false }
-        if wRaw == LB.cp && vRaw2 == LB.po { return false }
-        if wRaw == LB.cp && vRaw2 == LB.pr { return false }
-        // LB26: Korean syllable
-        if (eff[i] == LB.jl_ || eff[i] == LB.jv_ || eff[i] == LB.h2 || eff[i] == LB.h3) && ((eff[j] == LB.jl_ || eff[j] == LB.jv_ || eff[j] == LB.h2 || eff[j] == LB.h3) || (eff[j] == LB.jt)) { return false }
-        if (eff[i] == LB.jt) && ((eff[j] == LB.jt) || (eff[j] == LB.jl_ || eff[j] == LB.jv_ || eff[j] == LB.h2 || eff[j] == LB.h3)) { return false }
+        // LB25: NU (SY|IS)* CL × PO ; NU (SY|IS)* CP × PO ; NU (SY|IS)* CL × PR ; NU (SY|IS)* CP × PR ; NU (SY|IS)* × PO ; NU (SY|IS)* × PR
+        // The lead character of the numeric run: a NU followed by only SY/IS, then the wp position
+        func runHasNuBefore(_ pos: Int) -> Bool {
+            var k = pos - 1
+            var sawNu = false
+            while k >= 0 {
+                let r = LineBreak.value(cps[k])
+                if r == LB.nu { sawNu = true; k -= 1; continue }
+                if r == LB.sy || r == LB.is_ { k -= 1; continue }
+                return sawNu
+            }
+            return sawNu
+        }
+        let wIsNuOrLed = (wRaw == LB.nu || wRaw == LB.sy || wRaw == LB.is_) && runHasNuBefore(i)
+        let wIsClCp = (wRaw == LB.cl || wRaw == LB.cp) && runHasNuBefore(i)
+        if wIsClCp && (vRaw2 == LB.po || vRaw2 == LB.pr) { return false }
+        if wIsNuOrLed && (vRaw2 == LB.po || vRaw2 == LB.pr) { return false }
+        // LB26: JL × (JL|JV|H2|H3); (JV|H2) × (JV|JT); (JT|H3) × JT
+        let wJL = eff[i] == LB.jl_, wJV = eff[i] == LB.jv_, wH2 = eff[i] == LB.h2
+        let wH3 = eff[i] == LB.h3, wJT = eff[i] == LB.jt
+        let vJL = eff[j] == LB.jl_, vJV = eff[j] == LB.jv_, vH2 = eff[j] == LB.h2
+        let vH3 = eff[j] == LB.h3, vJT = eff[j] == LB.jt
+        if wJL && (vJL || vJV || vH2 || vH3) { return false }
+        if (wJV || wH2) && (vJV || vJT) { return false }
+        if (wJT || wH3) && vJT { return false }
         // LB27: (JL|JV|JT|H2|H3) × PO ; PR × (JL|JV|JT|H2|H3)
         if ((eff[i] == LB.jl_ || eff[i] == LB.jv_ || eff[i] == LB.h2 || eff[i] == LB.h3) || (eff[i] == LB.jt)) && v == LB.po { return false }
         if w == LB.pr && ((eff[j] == LB.jl_ || eff[j] == LB.jv_ || eff[j] == LB.h2 || eff[j] == LB.h3) || (eff[j] == LB.jt)) { return false }
