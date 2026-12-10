@@ -224,6 +224,8 @@ enum LineBreaker {
         let prevRaw = w
         let nextRaw = v
 
+        // LB5: CR × LF — no break between CR and LF (they form one hard break)
+        if w == LB.cr && v == LB.lf { return false }
         // LB1: hard-break hard breaks
         if hardBreak.contains(w) { return true }
         if hardBreak.contains(v) { return false }
