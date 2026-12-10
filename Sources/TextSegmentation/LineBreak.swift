@@ -249,8 +249,8 @@ enum LineBreaker {
         if w == LB.gl { return false }
         // LB12a: no break before GL except after SP/HY/HH
         if v == LB.gl && w != LB.sp && w != LB.hy && w != LB.hh { return false }
-        // LB13
-        if v == LB.cl || v == LB.cp || v == LB.ex || v == LB.sy || v == LB.is_ { return false }
+        // LB13: no break before CL, CP, EX, SY (IS is handled by LB15c/LB15d)
+        if v == LB.cl || v == LB.cp || v == LB.ex || v == LB.sy { return false }
         // LB14 OP SP* × (before next, regardless of next)
         var k = i
         while k > 0 {
@@ -280,7 +280,8 @@ enum LineBreaker {
         }
         // LB15c: SP ÷ IS NU  (break after space before decimal point)
         if w == LB.sp && v == LB.is_ && j + 1 < cps.count && LineBreak.value(cps[j + 1]) == LB.nu { return true }
-        // LB15d: no break before IS — already handled by LB13
+        // LB15d: no break before IS (except LB15c SP ÷ IS NU above)
+        if v == LB.is_ { return false }
         // LB16: (CL|CP) SP* × NS
         if v == LB.ns {
             var k = i
