@@ -96,11 +96,11 @@ let specs: [TableSpec] = [
         let f = fields($0)
         return f.count >= 2 && f[1] == "Extended_Pictographic" ? "Yes" : nil
     },
-    TableSpec(name: "Unassigned", source: "LineBreak.txt", missingValue: "No") {
-        guard let hash = $0.firstIndex(of: "#") else { return nil }
-        let comment = $0[$0.index(after: hash)...]
-        let first = comment.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "#" }).first.map(String.init)
-        return first == "Cn" ? "Yes" : nil
+    // A code point is unassigned (Cn) exactly when it is absent from
+    // UnicodeData.txt, which lists every assigned code point. So the listed
+    // ranges are "No" and the complement (missingValue) is "Yes".
+    TableSpec(name: "Unassigned", source: "UnicodeData.txt", missingValue: "Yes") { _ in
+        return "No"
     },
     TableSpec(name: "IndicConjunctBreak", source: "DerivedCoreProperties.txt", missingValue: "None") {
         let f = fields($0)
@@ -138,6 +138,18 @@ func buildTable(_ spec: TableSpec) -> (values: [String], ranges: [CodeRange]) {
     if cursor <= 0x10FFFF {
         ranges.append(CodeRange(lo: cursor, hi: 0x10FFFF, value: spec.missingValue))
     }
+
+    // Merge adjacent ranges that share a value (keeps complement-heavy
+    // tables like Unassigned compact).
+    var merged: [CodeRange] = []
+    for r in ranges {
+        if let last = merged.last, last.value == r.value, last.hi + 1 == r.lo {
+            merged[merged.count - 1].hi = r.hi
+        } else {
+            merged.append(r)
+        }
+    }
+    ranges = merged
 
     var values = Set(ranges.map { $0.value })
     values.insert(spec.missingValue)

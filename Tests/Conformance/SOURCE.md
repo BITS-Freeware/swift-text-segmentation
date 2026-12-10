@@ -23,6 +23,7 @@ All files in this directory are from the Unicode Consortium, Unicode
 | data/EastAsianWidth.txt | https://www.unicode.org/Public/18.0.0/ucd/EastAsianWidth.txt |
 | data/emoji-data.txt | https://www.unicode.org/Public/18.0.0/ucd/emoji-data.txt |
 | data/DerivedCoreProperties.txt | https://www.unicode.org/Public/18.0.0/ucd/DerivedCoreProperties.txt |
+| data/UnicodeData.txt | https://www.unicode.org/Public/18.0.0/ucd/UnicodeData.txt |
 
 The generated tables in Sources/TextSegmentation/Generated/ are committed;
 CI regenerates them and fails if the output differs.

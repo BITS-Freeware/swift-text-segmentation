@@ -434,7 +434,12 @@ enum LineBreaker {
         }
         // LB30b: EB × EM ; [Extended_Pictographic & Cn] × EM
         if (w == LB.eb) && v == LB.em { return false }
-        if ExtendedPictographic.value(cps[i]) == 1 && isSafeCn(cps[i]) && v == LB.em { return false }
+        // Look back past CM/ZWJ to find the base character
+        var p30b = i
+        while p30b >= 0 && (baseClass(cps[p30b]) == LB.cm || baseClass(cps[p30b]) == LB.zwj) {
+            p30b -= 1
+        }
+        if p30b >= 0 && ExtendedPictographic.value(cps[p30b]) == 1 && isSafeCn(cps[p30b]) && v == LB.em { return false }
         // LB31: default break
         return true
     }
