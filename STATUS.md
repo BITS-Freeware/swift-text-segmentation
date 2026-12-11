@@ -1,15 +1,17 @@
 # Status
 
-- **Current milestone:** M8 done. All milestones complete; v0.2.0 tagged. The move to BITS-Freeware is listed under Needs the Maintainer.
+- **Current milestone:** M8 done. All milestones complete; v0.2.0 tagged. The repository now lives at BITS-Freeware/swift-text-segmentation.
 - **Last done:** M8 — API (String.Index/UTF-8/UTF-16 over String, Substring, UTF-8 buffers, no copy; segment sequences), word-like helper + decision 0005, line-break kinds + mandatory-break wrapper, per-rule tests (GB/WB/SB/LB), internal tables, release PERF + scaling check, LineBreak split; CHANGELOG 0.2.0, README verified; tag v0.2.0 on bf095e4 (CI green macOS + Ubuntu).
-- **Next step:** none — the repository is complete pending the move to BITS-Freeware.
+- **Next step:** none planned. Bug reports and fixes come in by issue and pull request.
 - **Blocked on:** Nothing.
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware (the repository is complete and tagged v0.2.0).
+- Nothing.
 
 ## Log
+
+- 2026-12-11: moved to BITS-Freeware/swift-text-segmentation; README gains an Install section
 
 - 2026-12-10 M8f: tag v0.2.0 pushed on bf095e4 (CI green macOS + Ubuntu); M8 done — all roadmap milestones complete
 - 2026-12-10 M8d: CHANGELOG 0.2.0 entry; README rewritten for the new API (indices, utf8/utf16 offsets, buffers, segments, word-like, break kinds, mandatory wrap) with every example verified by READMEExamplesTests; 149 tests green
