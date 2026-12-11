@@ -4,9 +4,26 @@ Unicode text segmentation and line breaking for Swift: word and sentence
 boundaries (UAX #29), line-break opportunities and greedy line wrapping
 (UAX #14), and grapheme clusters, all held to the Unicode Consortium's own
 conformance tests, with the same results on every platform. No dependencies.
-Works on macOS, iOS and Linux.
+Works on macOS, iOS, and Linux.
 
-Status: early development. See `ROADMAP.md` and `STATUS.md`. License: MIT.
+Status: 0.2.0, the first complete release; see `CHANGELOG.md`. License: MIT.
+
+## Install
+
+Add the package to your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/BITS-Freeware/swift-text-segmentation.git", from: "0.2.0"),
+],
+targets: [
+    .target(name: "MyTarget", dependencies: [
+        .product(name: "TextSegmentation", package: "swift-text-segmentation"),
+    ]),
+]
+```
+
+The package requires Swift 5.10 or later.
 
 ## Usage
 
